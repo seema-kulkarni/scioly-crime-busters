@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SciOly Crime Busters Tutor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1117;--bg2:#161b26;--bg3:#1e2535;--border:#2a3245;
+  --accent:#4ade80;--accent2:#86efac;--amber:#fbbf24;--coral:#fb7185;
+  --text:#e8edf5;--muted:#7a8ba8;--card:#131929;
+  --goal:#7c3aed;--goal2:#a78bfa;
+  --test:#0ea5e9;--test2:#7dd3fc;
+  --clue:#f97316;--clue2:#fdba74;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(74,222,128,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(74,222,128,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:0 24px 80px;}
+header{display:flex;align-items:center;justify-content:space-between;padding:28px 0 32px;border-bottom:1px solid var(--border);margin-bottom:36px;}
+.logo{font-family:'Fraunces',serif;font-size:22px;font-weight:600;letter-spacing:-0.5px;}
+.logo span{color:var(--accent);}
+.hbadges{display:flex;gap:8px;flex-wrap:wrap;}
+.badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);border:1px solid var(--accent);padding:4px 10px;border-radius:20px;letter-spacing:0.05em;opacity:0.8;}
+.badge.test-badge{color:var(--test);border-color:var(--test);}
+.badge.chat-badge{color:var(--clue);border-color:var(--clue);}
+.progress-strip{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:28px;display:flex;align-items:center;gap:16px;}
+.progress-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap;}
+.week-dots{display:flex;gap:6px;flex-wrap:wrap;flex:1;}
+.week-dot{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.week-dot:hover{border-color:var(--accent);color:var(--accent);}
+.week-dot.done{background:rgba(74,222,128,0.12);border-color:var(--accent);color:var(--accent2);}
+.week-dot.tested{outline:2px solid var(--test);outline-offset:2px;}
+.week-dot.active{background:var(--accent);color:#0e1117;font-weight:500;}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:24px;}
+.panel-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.panel-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);}
+.panel-dot.blue{background:var(--test);}
+.panel-title{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.panel-week{margin-left:auto;font-family:'Fraunces',serif;font-size:13px;color:var(--accent2);}
+#view-greeting{padding:32px 28px;}
+.greeting-title{font-family:'Fraunces',serif;font-size:32px;font-weight:300;line-height:1.2;margin-bottom:8px;}
+.greeting-title em{font-style:italic;color:var(--accent2);}
+.greeting-sub{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.6;}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px;}
+.plan-item{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all 0.15s;display:flex;gap:10px;align-items:flex-start;}
+.plan-item:hover{border-color:var(--accent);background:rgba(74,222,128,0.05);}
+.plan-item.done{opacity:0.55;}
+.plan-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);padding-top:2px;min-width:28px;}
+.plan-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px;}
+.plan-sub{font-size:11px;color:var(--muted);}
+.plan-badges{display:flex;gap:4px;margin-top:5px;}
+.plan-pip{font-family:'DM Mono',monospace;font-size:9px;padding:2px 6px;border-radius:3px;border:1px solid;}
+.pip-done{color:var(--accent2);border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.08);}
+.pip-tested{color:var(--test2);border-color:rgba(14,165,233,0.3);background:rgba(14,165,233,0.08);}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;}
+.cta-btn{border:none;padding:12px 22px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;display:inline-flex;align-items:center;gap:8px;}
+.cta-btn.green{background:var(--accent);color:#0e1117;}
+.cta-btn.green:hover{background:var(--accent2);}
+.cta-btn.blue{background:var(--test);color:#0e1117;}
+.cta-btn.blue:hover{background:var(--test2);}
+.cta-btn.clue{background:var(--clue);color:#0e1117;}
+.cta-btn.clue:hover{opacity:0.85;}
+.materials-box{background:rgba(249,115,22,0.07);border:1px solid rgba(249,115,22,0.3);border-radius:12px;padding:18px 22px;margin-bottom:24px;}
+.materials-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.materials-icon{font-size:18px;}
+.materials-title{font-family:'DM Mono',monospace;font-size:11px;color:var(--clue2);text-transform:uppercase;letter-spacing:0.08em;}
+.materials-sub{font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;}
+.materials-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.mat-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text);background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px 10px;}
+.mat-bullet{color:var(--clue);font-size:10px;padding-top:2px;flex-shrink:0;}
+.mat-name{font-weight:500;color:var(--text);}
+.mat-use{font-size:10px;color:var(--muted);margin-top:1px;}
+.materials-note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.6;padding:8px 12px;background:var(--bg2);border-radius:6px;border:1px solid var(--border);}
+#view-study{display:none;padding:0;}
+.study-topic-bar{padding:20px 28px 0;}
+.topic-eyebrow{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.topic-title{font-family:'Fraunces',serif;font-size:26px;font-weight:300;margin-bottom:4px;}
+.topic-desc{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.goal-box{background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.25);border-radius:10px;padding:14px 18px;margin-bottom:12px;}
+.goal-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.goal-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--goal2);text-transform:uppercase;letter-spacing:0.08em;}
+.goal-text{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:8px;}
+.goal-items{list-style:none;padding:0;}
+.goal-items li{font-size:12px;color:var(--muted);line-height:1.8;padding-left:14px;position:relative;}
+.goal-items li::before{content:'->'; position:absolute;left:0;color:var(--goal2);font-size:11px;}
+.lab-box{background:rgba(249,115,22,0.06);border:1px solid rgba(249,115,22,0.2);border-radius:10px;padding:12px 16px;margin-bottom:14px;}
+.lab-box-title{font-family:'DM Mono',monospace;font-size:10px;color:var(--clue2);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.lab-box ul{list-style:none;padding:0;}
+.lab-box ul li{font-size:12px;color:var(--muted);line-height:1.8;padding-left:14px;position:relative;}
+.lab-box ul li::before{content:'*';position:absolute;left:0;color:var(--clue);font-size:11px;}
+.time-bar{display:flex;gap:6px;margin-bottom:20px;padding:0 28px;}
+.time-seg{height:4px;border-radius:2px;flex:1;background:var(--border);position:relative;overflow:hidden;}
+.time-seg-fill{position:absolute;left:0;top:0;bottom:0;background:var(--accent);width:0%;transition:width 0.6s ease;border-radius:2px;}
+#resource-list{padding:0 28px 28px;}
+.resource-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;opacity:0;transform:translateY(8px);animation:fadeUp 0.3s ease forwards;transition:border-color 0.15s;}
+.resource-card:hover{border-color:var(--accent);}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0);}}
+.res-type-badge{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;white-space:nowrap;margin-top:2px;}
+.badge-video{background:rgba(251,191,36,0.12);color:var(--amber);border:1px solid rgba(251,191,36,0.25);}
+.badge-read{background:rgba(74,222,128,0.10);color:var(--accent2);border:1px solid rgba(74,222,128,0.2);}
+.badge-activity{background:rgba(249,115,22,0.10);color:var(--clue2);border:1px solid rgba(249,115,22,0.2);}
+.res-body{flex:1;}
+.res-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px;}
+.res-source{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.res-desc{font-size:12px;color:var(--muted);line-height:1.55;}
+.res-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);margin-top:6px;}
+.res-link{font-size:11px;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:4px;margin-top:6px;opacity:0.8;}
+.res-link:hover{opacity:1;}
+.res-section-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin:20px 0 10px;display:flex;align-items:center;gap:8px;}
+.res-section-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.concepts-box{background:rgba(74,222,128,0.05);border:1px solid rgba(74,222,128,0.15);border-radius:10px;padding:14px 18px;margin-bottom:16px;}
+.concepts-title{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;}
+.concepts-list{display:flex;flex-wrap:wrap;gap:6px;}
+.concept-tag{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:3px 8px;font-size:12px;color:var(--text);}
+.study-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 28px 28px;gap:12px;flex-wrap:wrap;}
+.nav-btn{background:var(--bg3);color:var(--text);border:1px solid var(--border);padding:10px 18px;border-radius:8px;font-size:13px;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.nav-btn:hover{border-color:var(--accent);color:var(--accent);}
+.nav-btn.primary{background:var(--accent);color:#0e1117;border-color:var(--accent);font-weight:500;}
+.nav-btn.primary:hover{background:var(--accent2);}
+.nav-btn.test-btn{background:rgba(14,165,233,0.12);color:var(--test2);border-color:rgba(14,165,233,0.35);}
+.nav-btn.test-btn:hover{background:rgba(14,165,233,0.22);border-color:var(--test);}
+#view-test{display:none;padding:0;}
+.test-header-bar{padding:20px 28px 0;}
+.test-meta{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.test-title{font-family:'Fraunces',serif;font-size:24px;font-weight:300;margin-bottom:4px;}
+.test-subtitle{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.test-info-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.test-chip{font-family:'DM Mono',monospace;font-size:10px;padding:4px 10px;border-radius:20px;border:1px solid rgba(14,165,233,0.3);color:var(--test2);background:rgba(14,165,233,0.07);}
+.test-generating{padding:48px 28px;text-align:center;}
+.test-spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--test);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.test-gen-label{font-size:13px;color:var(--muted);}
+.test-gen-sub{font-size:11px;color:var(--muted);margin-top:6px;opacity:0.6;}
+.test-body{padding:0 28px 12px;}
+.q-block{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:12px;opacity:0;transform:translateY(6px);animation:fadeUp 0.3s ease forwards;}
+.q-num{font-family:'DM Mono',monospace;font-size:10px;color:var(--test2);margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.q-type-tag{font-size:9px;padding:2px 7px;border-radius:3px;border:1px solid rgba(14,165,233,0.3);color:var(--test2);background:rgba(14,165,233,0.08);}
+.q-text{font-size:14px;color:var(--text);line-height:1.6;margin-bottom:12px;}
+.q-choices{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.q-choice{display:flex;align-items:flex-start;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;cursor:pointer;transition:all 0.15s;font-size:13px;color:var(--text);}
+.q-choice:hover{border-color:var(--test);color:var(--test2);}
+.q-choice.selected{border-color:var(--test);background:rgba(14,165,233,0.1);color:var(--test2);}
+.q-choice.correct{border-color:var(--accent);background:rgba(74,222,128,0.1);color:var(--accent2);}
+.q-choice.wrong{border-color:var(--coral);background:rgba(251,113,133,0.08);color:var(--coral);}
+.q-letter{font-family:'DM Mono',monospace;font-size:11px;min-width:16px;padding-top:1px;}
+.q-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;resize:vertical;min-height:64px;margin-bottom:12px;}
+.q-input:focus{outline:none;border-color:var(--test);}
+.q-input.revealed{border-color:var(--accent);}
+.reveal-btn{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);background:none;border:1px solid var(--border);border-radius:5px;padding:4px 10px;cursor:pointer;transition:all 0.15s;margin-bottom:10px;}
+.reveal-btn:hover{border-color:var(--test);color:var(--test2);}
+.answer-reveal{background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);border-radius:7px;padding:12px 14px;font-size:12px;color:var(--accent2);line-height:1.6;display:none;margin-bottom:10px;}
+.answer-reveal.show{display:block;}
+.answer-label{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent);display:block;margin-bottom:4px;}
+.q-explanation{font-size:12px;color:var(--muted);line-height:1.6;padding-top:8px;border-top:1px solid var(--border);margin-top:8px;display:none;}
+.q-explanation.show{display:block;}
+.score-bar-wrap{padding:20px 28px;border-top:1px solid var(--border);margin-top:8px;}
+.score-bar-label{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;}
+.score-bar-track{height:6px;background:var(--border);border-radius:3px;overflow:hidden;}
+.score-bar-fill{height:100%;background:var(--accent);border-radius:3px;transition:width 0.8s ease;}
+.score-summary{display:none;background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.2);border-radius:10px;padding:16px 20px;margin:0 28px 20px;}
+.score-summary.show{display:block;}
+.score-big{font-family:'Fraunces',serif;font-size:36px;font-weight:300;color:var(--accent2);}
+.score-detail{font-size:13px;color:var(--muted);margin-top:4px;}
+.test-nav{display:flex;justify-content:space-between;align-items:center;padding:16px 28px 28px;gap:12px;flex-wrap:wrap;}
+.submit-btn{background:var(--test);color:#0e1117;border:none;padding:11px 22px;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;}
+.submit-btn:hover{background:var(--test2);}
+.error-box{background:rgba(251,113,133,0.08);border:1px solid rgba(251,113,133,0.2);border-radius:10px;padding:14px 18px;color:var(--coral);font-size:13px;margin:0 28px 20px;}
+.chat-tab-row{display:flex;gap:0;border-bottom:1px solid var(--border);background:var(--bg2);}
+.chat-tab{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);padding:12px 20px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s;text-transform:uppercase;letter-spacing:0.07em;}
+.chat-tab:hover{color:var(--text);}
+.chat-tab.active{color:var(--clue);border-bottom-color:var(--clue);}
+.chat-outer{display:none;flex-direction:column;height:520px;}
+.chat-outer.open{display:flex;}
+.chat-messages{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.chat-messages::-webkit-scrollbar{width:4px;}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.chat-msg{display:flex;gap:10px;align-items:flex-start;max-width:88%;}
+.chat-msg.user{align-self:flex-end;flex-direction:row-reverse;}
+.chat-bubble{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6;white-space:pre-wrap;}
+.chat-msg.assistant .chat-bubble{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:4px 12px 12px 12px;}
+.chat-msg.user .chat-bubble{background:var(--clue);color:#0e1117;border-radius:12px 4px 12px 12px;}
+.chat-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;margin-top:2px;}
+.chat-msg.assistant .chat-avatar{background:rgba(249,115,22,0.15);border:1px solid rgba(249,115,22,0.25);}
+.chat-msg.user .chat-avatar{background:rgba(249,115,22,0.25);}
+.chat-typing{display:flex;gap:5px;padding:12px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:4px 12px 12px 12px;width:fit-content;}
+.chat-typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typingBounce 1.2s ease infinite;}
+.chat-typing span:nth-child(2){animation-delay:0.2s;}
+.chat-typing span:nth-child(3){animation-delay:0.4s;}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+.chat-input-row{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--border);background:var(--bg2);}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;resize:none;max-height:96px;min-height:40px;line-height:1.5;}
+.chat-input:focus{outline:none;border-color:var(--clue);}
+.chat-send{background:var(--clue);color:#0e1117;border:none;border-radius:8px;padding:10px 16px;cursor:pointer;font-size:15px;transition:all 0.15s;flex-shrink:0;}
+.chat-send:hover{opacity:0.85;}
+.chat-send:disabled{opacity:0.4;cursor:not-allowed;}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:0 24px 14px;}
+.chat-pill{font-size:11px;color:var(--clue2);border:1px solid rgba(249,115,22,0.3);background:rgba(249,115,22,0.06);border-radius:20px;padding:4px 10px;cursor:pointer;transition:all 0.15s;font-family:'DM Mono',monospace;}
+.chat-pill:hover{background:rgba(249,115,22,0.15);}
+.chat-disclaimer{font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-align:center;padding:4px 20px 10px;opacity:0.6;}
+.papers-outer{display:none;padding:20px 28px 28px;}
+.papers-outer.open{display:block;}
+.papers-intro{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:20px;padding:12px 16px;background:rgba(251,191,36,0.06);border:1px solid rgba(251,191,36,0.2);border-radius:8px;}
+.papers-intro strong{color:var(--amber);}
+.papers-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.paper-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;transition:border-color 0.15s;}
+.paper-card:hover{border-color:var(--amber);}
+.paper-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.paper-loc{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.paper-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.paper-tag{font-family:'DM Mono',monospace;font-size:9px;padding:2px 7px;border-radius:3px;border:1px solid rgba(251,191,36,0.25);color:var(--amber);background:rgba(251,191,36,0.07);}
+.paper-tag.blue{border-color:rgba(14,165,233,0.25);color:var(--test2);background:rgba(14,165,233,0.07);}
+.paper-note{font-size:11px;color:var(--muted);margin-bottom:10px;line-height:1.5;}
+.paper-links{display:flex;flex-wrap:wrap;gap:6px;}
+.paper-link{font-size:11px;color:var(--amber);text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border:1px solid rgba(251,191,36,0.3);border-radius:5px;background:rgba(251,191,36,0.05);transition:all 0.15s;font-family:'DM Mono',monospace;}
+.paper-link:hover{background:rgba(251,191,36,0.15);border-color:var(--amber);}
+.paper-link.blue{color:var(--test2);border-color:rgba(14,165,233,0.3);background:rgba(14,165,233,0.05);}
+.paper-link.blue:hover{background:rgba(14,165,233,0.15);border-color:var(--test);}
+.papers-note{font-size:11px;color:var(--muted);margin-top:16px;padding:10px 14px;background:var(--bg2);border-radius:8px;line-height:1.6;border:1px solid var(--border);}
+@media(max-width:560px){.plan-grid{grid-template-columns:1fr;}.greeting-title{font-size:24px;}.cta-row{flex-direction:column;}.papers-grid{grid-template-columns:1fr;}.materials-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">SciOly <span>Crime Busters</span></div>
+    <div class="hbadges"><div class="badge">DIV B</div><div class="badge test-badge">AI TESTER</div></div>
+  </header>
+  <div class="progress-strip"><div class="progress-label">Weeks</div><div class="week-dots" id="week-dots"></div></div>
+  <div class="panel" id="main-panel">
+    <div class="chat-tab-row" id="main-tabs">
+      <div class="chat-tab active" id="tab-planner" onclick="switchTab('planner')">Study planner</div>
+      <div class="chat-tab" id="tab-papers" onclick="switchTab('papers')">&#128196; Past Papers</div>
+    </div>
+    <div class="panel-header" id="old-panel-header">
+      <div class="panel-dot" id="panel-dot"></div>
+      <div class="panel-title" id="panel-label">Study planner</div>
+      <div class="panel-week" id="panel-week"></div>
+    </div>
+    <div id="view-greeting">
+      <div class="greeting-title">Hello, <em>detective.</em><br>Ready to crack the case?</div>
+      <div class="greeting-sub">Crime Busters is all about hands-on lab work. Pick a week to study, take a practice test, or ask Agent Clue anything about forensic science!</div>
+      <div class="materials-box">
+        <div class="materials-header"><span class="materials-icon">&#128722;</span><span class="materials-title">Lab Materials Shopping List</span></div>
+        <div class="materials-sub">These supplies cover all 14 weeks of hands-on labs. Most are under $5 each at a grocery or hardware store. Check Amazon for iodine and pH strips. Safety goggles are required for all chemical labs.</div>
+        <div class="materials-grid" id="materials-grid"></div>
+        <div class="materials-note">&#128161; <strong>Safety first:</strong> Always wear safety goggles when using iodine, vinegar, or any unknown chemical. Never taste unknowns. Have a parent or coach present for burn tests and any acid/base labs.</div>
+      </div>
+      <div class="plan-grid" id="plan-grid"></div>
+      <div class="cta-row">
+        <button class="cta-btn green" onclick="startWeek(currentWeek)">&#9654; Study Week <span id="start-week-label">1</span></button>
+        <button class="cta-btn blue" onclick="startTest(currentWeek)">&#9889; Test Week <span id="test-week-label">1</span></button>
+      </div>
+    </div>
+    <div id="view-study">
+      <div class="study-topic-bar">
+        <div class="topic-eyebrow" id="study-eyebrow"></div>
+        <div class="topic-title" id="study-title"></div>
+        <div class="topic-desc" id="study-desc"></div>
+        <div id="goal-box-container"></div>
+        <div id="lab-materials-container"></div>
+      </div>
+      <div class="time-bar">
+        <div class="time-seg"><div class="time-seg-fill"></div></div>
+        <div class="time-seg"><div class="time-seg-fill"></div></div>
+        <div class="time-seg"><div class="time-seg-fill"></div></div>
+        <div class="time-seg"><div class="time-seg-fill"></div></div>
+      </div>
+      <div id="resource-list"><div id="resource-content"></div></div>
+      <div class="study-nav">
+        <button class="nav-btn" onclick="showGreeting()">&#8592; Back to plan</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="nav-btn test-btn" onclick="startTest(currentWeek)">&#9889; Take practice test</button>
+          <button class="nav-btn primary" onclick="markDone()">Mark studied &#10003;</button>
+        </div>
+      </div>
+    </div>
+    <div id="view-test">
+      <div class="test-header-bar">
+        <div class="test-meta" id="test-eyebrow"></div>
+        <div class="test-title" id="test-title"></div>
+        <div class="test-subtitle" id="test-subtitle"></div>
+        <div class="test-info-row">
+          <span class="test-chip">15 questions</span><span class="test-chip">SciOly Div B level</span>
+          <span class="test-chip">MC + short answer</span><span class="test-chip">~25 min</span>
+        </div>
+      </div>
+      <div id="test-generating" class="test-generating">
+        <div class="test-spinner"></div>
+        <div class="test-gen-label" id="gen-label">Generating your practice test...</div>
+        <div class="test-gen-sub" id="gen-sub">Calibrating to SciOly Div B difficulty</div>
+      </div>
+      <div id="test-error" class="error-box" style="display:none;"></div>
+      <div id="test-body" class="test-body" style="display:none;"></div>
+      <div id="score-summary" class="score-summary"></div>
+      <div id="score-bar-wrap" class="score-bar-wrap" style="display:none;">
+        <div class="score-bar-label"><span>Progress</span><span id="score-bar-text">0 / 0</span></div>
+        <div class="score-bar-track"><div class="score-bar-fill" id="score-bar-fill" style="width:0%"></div></div>
+      </div>
+      <div class="test-nav">
+        <button class="nav-btn" onclick="showGreeting()">&#8592; Back to plan</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="nav-btn" onclick="startWeek(currentWeek)">&#128218; Review material</button>
+          <button class="submit-btn" id="submit-btn" onclick="submitTest()" style="display:none;">Submit answers</button>
+          <button class="submit-btn" id="retry-btn" onclick="startTest(currentWeek)" style="display:none;">Retry test &#8635;</button>
+        </div>
+      </div>
+    </div>
+    <div class="papers-outer" id="view-papers">
+      <div class="papers-intro"><strong>Past Invitational Tests</strong> &mdash; Real Crime Busters tests and archives from top SciOly invitationals. Use these for full timed practice. Links go directly to archive pages.</div>
+      <div class="papers-grid" id="papers-grid"></div>
+      <div class="papers-note">&#128270; Can't find a specific invitational? Try <a href="https://www.google.com/search?q=Science+Olympiad+Crime+Busters+past+tests+invitational" target="_blank" rel="noopener" style="color:var(--amber)">Google</a>, <a href="https://duosmium.org" target="_blank" rel="noopener" style="color:var(--amber)">Duosmium.org</a>, or the official <a href="https://www.soinc.org/crime-busters-b" target="_blank" rel="noopener" style="color:var(--amber)">soinc.org/crime-busters-b</a> page.</div>
+    </div>
+  </div>
+</div>
+<script>
+const PLAN=[
+  {week:1,name:"Crime Scene Science Intro",sub:"Forensics overview",goal:"After this week you should be able to explain the forensic science process and name the 5 major evidence categories in Crime Busters.",goalItems:["Define forensic science and explain how it uses chemistry and biology","Name the 5 evidence categories: powders, chromatography, fibers, fingerprints, unknown substances","Explain Locard's Exchange Principle: every contact leaves a trace","Describe chain of custody and why breaking it invalidates evidence"],concepts:["Forensic science","Chain of custody","Locard's principle","Evidence types","Crime scene procedure"],desc:"Introduction to forensic science: what it is, how a crime scene is processed, and what to expect in SciOly Crime Busters.",labMaterials:[]},
+  {week:2,name:"Unknown Powders I",sub:"Salt, sugar, cornstarch, baking soda",goal:"After this week you should be able to identify the 4 most common Crime Busters powders using vinegar, iodine, water, and pH tests.",goalItems:["State the iodine test result for cornstarch: blue-black (triiodide ion in amylose helix)","State the vinegar test result for baking soda: vigorous fizzing (CO2 produced)","Distinguish salt (cubic crystals) from sugar (irregular rounded crystals) under magnification","Build a 4-row reaction table: powder vs water, vinegar, iodine, pH"],concepts:["Baking soda","Salt","Sugar","Cornstarch","Iodine test","Vinegar test","Crystal structure"],desc:"Identifying the 4 most common Crime Busters powders using chemical spot tests and physical observation under magnification.",labMaterials:["Salt","Sugar","Cornstarch","Baking soda","White vinegar","Iodine solution (2%)","pH strips","Hand lens or magnifying glass","Small cups or petri dishes (x10)","Toothpicks or droppers","Safety goggles"]},
+  {week:3,name:"Unknown Powders II",sub:"Flour, calcium carbonate, plaster of Paris, yeast",goal:"After this week you should be able to identify all 10 standard Crime Busters powders and build a complete flowchart from memory.",goalItems:["Distinguish flour from cornstarch: flour clumps into paste in water; cornstarch makes oobleck","Explain calcium carbonate + acid: CaCO3 + 2HCl -> CO2 + H2O + CaCl2 (fizzes, insoluble in water)","Plaster of Paris: CaSO4*0.5H2O absorbs water, sets permanently -- the unique identifier","Yeast: tan pellets, distinctive bread odor, does not dissolve cleanly"],concepts:["Flour","Calcium carbonate","Plaster of Paris","Yeast","Gelatin","Cornmeal","Complete flowchart"],desc:"The remaining Crime Busters powders: flour, calcium carbonate, plaster of Paris, yeast, gelatin, and cornmeal. Build the full identification flowchart.",labMaterials:["Flour","Calcium carbonate powder (or crushed chalk)","Plaster of Paris","Active dry yeast","Gelatin powder","Cornmeal","Dilute HCl or lemon juice (acid test)","Safety goggles","Baking sheet or tray for tests"]},
+  {week:4,name:"Paper Chromatography",sub:"Ink separation and Rf values",goal:"After this week you should be able to run a chromatography strip, calculate Rf values, and match an unknown ink to a known reference.",goalItems:["Calculate Rf = distance traveled by pigment / distance traveled by solvent front","Set up correctly: pencil start line, solvent BELOW start line, paper not touching beaker walls","Explain why different pigments travel different distances: polarity and affinity for mobile vs stationary phase","Match an unknown ink to reference using Rf values AND color of each band"],concepts:["Paper chromatography","Rf value","Solvent front","Mobile phase","Stationary phase","Pigment separation"],desc:"Paper chromatography: the underlying science, proper setup technique, Rf value calculation, and using Rf to match unknown inks.",labMaterials:["Coffee filters or chromatography paper","Washable markers (black, blue, green, red, brown)","Isopropyl alcohol (91%) and/or water","Pencil for start line (never pen)","Small beakers or cups","Ruler (metric)","Scissors"]},
+  {week:5,name:"Fingerprints",sub:"Patterns, lifting, and matching",goal:"After this week you should be able to classify any fingerprint as arch, loop, or whorl and describe 3 methods for developing latent prints.",goalItems:["Classify by deltas: arch = 0 deltas, loop = 1 delta (~65% of people), whorl = 2 deltas (~30%)","Define latent (invisible, oil/sweat), patent (visible in blood/paint), plastic (3D in soft material)","Graphite powder dusting: brush gently onto surface, lift with clear tape","Cyanoacrylate fuming: superglue vapor polymerizes onto amino acids -- permanent and detailed"],concepts:["Arch","Loop","Whorl","Delta/triradius","Latent print","Patent print","Minutiae","Cyanoacrylate fuming"],desc:"Fingerprint classification into arch, loop, and whorl patterns, plus three development techniques: powder dusting, iodine fuming, and superglue fuming.",labMaterials:["Pencil (rub on paper to make graphite dust)","Clear tape","Dark and light cardstock","Magnifying glass","Glass surface for latent prints","Ink pad (optional for reference prints)"]},
+  {week:6,name:"Fibers and Polymers",sub:"Cotton, polyester, nylon, wool",goal:"After this week you should be able to identify at least 6 fiber types using burn test results alone.",goalItems:["Cotton: burns readily, smells like burning paper, leaves soft gray/white ash -- cellulose polymer","Polyester: melts and drips, sweet plastic smell, leaves hard black bead -- PET polymer","Nylon: melts slowly, celery-like odor, hard gray bead, self-extinguishes -- polyamide","Wool: sizzles, smells like burning hair or feathers, leaves crushable black ash -- protein (keratin)"],concepts:["Natural fibers","Synthetic fibers","Burn test results","Polymer structure","Cotton","Polyester","Nylon","Wool","Silk"],desc:"Identifying textile fibers using burn tests, microscopic appearance, and solubility. A key lab skill for every Crime Busters competition.",labMaterials:["Cotton fabric swatch (t-shirt material)","Polyester fabric swatch (fleece)","Nylon thread or fabric","Wool yarn","Silk thread (optional)","Candle or lighter -- adult supervision required","Tweezers","Magnifying glass"]},
+  {week:7,name:"Hair Analysis",sub:"Human vs animal, structure",goal:"After this week you should be able to distinguish human from animal hair using medullary index and describe all 3 hair layers.",goalItems:["Name 3 layers: cuticle (outer scales), cortex (pigment granules), medulla (inner core pattern)","Medullary index = medulla width / total hair width: humans < 0.33, most animals > 0.50","Human hair: even diameter, subtle scale pattern (imbricate), medulla narrow or absent","Animal hair: wide medulla, more prominent scale pattern, diameter varies along length"],concepts:["Cuticle","Cortex","Medulla","Medullary index","Human hair","Animal hair","Imbricate scales"],desc:"Structure of hair under magnification, how to measure medullary index, and distinguishing human from animal hair samples.",labMaterials:["Your own hair samples (3-5 strands)","Pet hair samples (dog or cat)","Microscope slides and cover slips","Microscope or strong hand lens (40x minimum)","Clear tape for mounting"]},
+  {week:8,name:"Plastics Identification",sub:"Density, burn, and recycling codes",goal:"After this week you should be able to identify all 7 common plastic types using recycling code, density, and burn characteristics.",goalItems:["Recycling codes 1-7: PET, HDPE, PVC, LDPE, PP, PS, Other -- with one product example each","Density rule: plastics with density less than 1.0 g/mL float in water (PP=0.9, HDPE=0.95, LDPE=0.92)","Polystyrene (PS #6) dissolves in acetone (nail polish remover) -- unique among common plastics","PVC test: copper wire touched to burning PVC turns flame bright green (Beilstein test)"],concepts:["Recycling codes 1-7","Density test","Beilstein test","Polystyrene","HDPE","PET","Polymer identification"],desc:"Identifying common plastics by density, burn behavior, solubility in acetone, and the 7 recycling codes.",labMaterials:["Plastic water bottle (PET #1)","Plastic grocery bag (LDPE #4)","Polystyrene cup or foam packing","Acetone (nail polish remover)","Beaker of water","Small postal scale (optional)","Ruler","Copper wire (optional for Beilstein -- adult supervision)"]},
+  {week:9,name:"Unknown Liquids and pH",sub:"Acids, bases, indicators",goal:"After this week you should be able to classify any unknown liquid using pH, solubility, conductivity, and indicator tests.",goalItems:["Use pH paper to classify: strongly acidic (1-4), weakly acidic (4-6), neutral (7), weakly basic (8-10), strongly basic (11-14)","Common Crime Busters liquids: vinegar pH 3, water pH 7, baking soda solution pH 9, ammonia pH 11","Conductivity test: ionic solutions (salt water, acids) conduct; molecular solutions (sugar water) do not","Red cabbage indicator: red/pink = acid, purple = neutral, green/yellow = base"],concepts:["pH scale","Acid","Base","pH indicator","Conductivity","Ionic vs molecular solutes","Red cabbage"],desc:"Identifying unknown liquids using pH paper, natural indicators, conductivity, and physical properties -- all standard Crime Busters skills.",labMaterials:["Wide-range pH strips (1-14)","White vinegar","Baking soda","Lemon juice","Dish soap","Bleach (very diluted -- adult supervision)","Red cabbage (for making indicator)","9V battery + LED for DIY conductivity tester (optional)"]},
+  {week:10,name:"Blood and Biological Evidence",sub:"ABO typing, Luminol, stain patterns",goal:"After this week you should be able to explain ABO blood typing, how Luminol detects blood, and how stain shape reveals impact angle.",goalItems:["ABO system: Type A (A antigen), B (B antigen), AB (both -- universal recipient), O (neither -- universal donor)","Agglutination: anti-A serum clumps Type A and AB; anti-B serum clumps Type B and AB","Luminol reacts with iron in hemoglobin -- produces blue-green chemiluminescence even on cleaned surfaces","Circular drop = 90-degree fall; elongated drop with tail = angled impact; satellite drops = high-velocity impact"],concepts:["ABO blood types","Antigen","Antibody","Agglutination","Luminol","Hemoglobin","Bloodstain pattern analysis"],desc:"Blood evidence: ABO typing by agglutination, Luminol detection, and bloodstain pattern analysis for reconstructing events.",labMaterials:["Red food coloring + water (bloodstain simulation)","Dropper bottle","White paper","Ruler (metric)","Protractor (for measuring impact angles)","Simulated blood typing kit (optional -- Carolina Biological)"]},
+  {week:11,name:"Soil and Trace Evidence",sub:"Soil analysis, glass, pollen",goal:"After this week you should be able to compare soil samples using 4 properties and explain how glass fracture patterns indicate impact direction.",goalItems:["Compare soils by: color (Munsell scale), particle size (clay/silt/sand), pH, and organic matter content","Radial cracks in glass radiate OUT from impact point; concentric cracks form rings around it","The 3R rule: Radial cracks form first (R before C); stress on Reverse side of impact","Pollen is forensically useful because it is durable, region-specific, and transfers easily to clothing"],concepts:["Soil horizons","Particle size","Soil pH","Glass fracture","Radial cracks","Concentric cracks","Pollen forensics","Trace evidence"],desc:"Using soil, glass fracture patterns, and pollen as forensic trace evidence -- collection, comparison, and interpretation.",labMaterials:["Soil from 3 different locations in plastic bags","pH strips","Hand lens","White paper (observation background)","Jar of water (particle settling test)","Broken glass piece -- observe only, handle carefully"]},
+  {week:12,name:"Full Competition Simulation",sub:"Crime scene strategy and triage",goal:"After this week you should be able to manage a 50-minute Crime Busters station, divide work with a partner, and write a complete final analysis worth full marks.",goalItems:["First 2 minutes: skim crime scenario, START chromatography immediately, divide stations with partner","Complete powder ID systematically with all reagents -- never use process of elimination alone","Final analysis structure: state suspect, list each piece of evidence, explain WHY it implicates that suspect","Point strategy: final analysis is typically 30-40% of total score -- never skip it, even if unfinished"],concepts:["Competition triage","Time management","Partner roles","Final analysis writing","Evidence interpretation","Point strategy"],desc:"Simulating a full Crime Busters competition: triage stations, divide tasks efficiently, complete all evidence, write the final analysis under time pressure.",labMaterials:["All reagents from Weeks 2-4","Chromatography supplies","Fingerprint supplies","Stopwatch or phone timer","Printed mock crime scenario (search Google for free ones)"]},
+  {week:13,name:"Advanced Topics and Trivia",sub:"DNA, AFIS, forensic history",goal:"After this week you should be able to explain DNA fingerprinting and AFIS and answer advanced trivia questions on forensic science.",goalItems:["Gel electrophoresis separates DNA fragments by size -- smaller fragments travel farther toward positive electrode","AFIS extracts minutiae (ridge endings, bifurcations) and matches patterns algorithmically -- not full image comparison","Forensic entomology uses insect development stages to estimate time of death","Key history: Bertillon system (1879), first DNA exoneration (1989), CODIS database established (1998)"],concepts:["DNA fingerprinting","Gel electrophoresis","AFIS","Forensic entomology","CODIS","Bertillon system","Chain of custody law"],desc:"Advanced forensic science concepts and history that appear in the trivia sections of Crime Busters invitational tests.",labMaterials:[]},
+  {week:14,name:"Full Review and Competition Prep",sub:"Timed mock and strategy",goal:"After this week you should feel competition-ready across all 13 topics with a clear game plan and partner assignments for competition day.",goalItems:["Complete a timed mock crime scene -- all stations -- in under 50 minutes","Recall the complete powder reaction chart from memory with no notes","Know all gotchas: Rf formula, medullary index threshold, ABO universal donor/recipient, recycling code order","Assign partner roles before competition: lab person vs trivia person (switch roles for each practice run)"],concepts:["All-topics review","Competition strategy","Partner roles","Speed drills","Classic gotchas"],desc:"Full mock competition and final review of all Crime Busters topics, techniques, and test strategies.",labMaterials:["All lab supplies from previous weeks","Printed mock crime scenario","Stopwatch"]}
+];
+
+const MATERIALS=[
+  {name:"White vinegar",use:"Acid test -- fizzes with baking soda and calcium carbonate"},
+  {name:"Iodine solution (2%) -- pharmacy",use:"Starch test -- blue-black on cornstarch and flour"},
+  {name:"pH strips, wide range 1-14",use:"Classifying powders and liquids by acidity"},
+  {name:"Baking soda",use:"Practice powder -- pH 9, fizzes with acid"},
+  {name:"Cornstarch",use:"Practice powder -- oobleck in water, blue-black with iodine"},
+  {name:"Plaster of Paris",use:"Practice powder -- hardens permanently in water"},
+  {name:"Active dry yeast",use:"Practice powder -- tan pellets, bread smell"},
+  {name:"Coffee filters",use:"Chromatography strips -- cut into 1-inch wide strips"},
+  {name:"Washable markers (assorted)",use:"Ink separation chromatography practice"},
+  {name:"Isopropyl alcohol 91%",use:"Chromatography solvent for alcohol-soluble inks"},
+  {name:"Clear tape",use:"Lifting latent fingerprints from surfaces"},
+  {name:"Magnifying glass (10x minimum)",use:"Crystal structure and fiber/hair detail observation"},
+  {name:"Fabric swatches -- cotton, polyester, nylon",use:"Burn test and fiber identification practice"},
+  {name:"Microscope slides + cover slips",use:"Mounting hair and fiber samples for magnification"},
+  {name:"Petri dishes or small cups x20",use:"Running powder and liquid tests at multiple stations"},
+  {name:"Toothpicks and plastic droppers",use:"Precise reagent application to powder samples"},
+  {name:"Metric ruler",use:"Measuring Rf values, stain patterns, medullary index"},
+  {name:"Safety goggles -- required",use:"Mandatory PPE for all chemical lab activities"}
+];
+
+const YT=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+const GS=q=>"https://www.google.com/search?q="+encodeURIComponent(q);
+
+const RES={
+  1:{resources:[
+    {type:"video",title:"What Do Forensic Scientists Actually Do?",source:"YouTube - SciShow",desc:"Overview of real forensic science careers and the techniques used in crime labs -- excellent SciOly context.",time:"8 min",url:YT("what do forensic scientists actually do careers SciShow")},
+    {type:"video",title:"How Crime Scene Investigators Work",source:"YouTube - TED-Ed",desc:"Step-by-step: securing the scene, collecting evidence, chain of custody, and what happens in the lab.",time:"6 min",url:YT("how crime scene investigators work evidence collection TED-Ed forensics")},
+    {type:"read",title:"Crime Busters Event Overview",source:"scioly.org/wiki",desc:"Community wiki with full event breakdown: what stations to expect, scoring, evidence types, and competition tips.",time:"20 min",url:"https://scioly.org/wiki/index.php/Crime_Busters"},
+    {type:"read",title:"Official Crime Busters Rules 2026",source:"soinc.org",desc:"The official event rules page -- what powders appear, what equipment is provided, and how points are distributed.",time:"15 min",url:"https://www.soinc.org/crime-busters-b"},
+    {type:"activity",title:"Crime scene observation challenge",source:"Prep activity",desc:"Place 5 objects on a table. Have a partner secretly move 2. Observe and record which moved and why (trace evidence). Write a 1-paragraph analysis.",time:"20 min",url:null}
+  ]},
+  2:{resources:[
+    {type:"video",title:"Mystery Powders Science Lab Demo",source:"YouTube",desc:"A real powder identification demo using vinegar, iodine, and water -- exactly what competition stations look like.",time:"10 min",url:YT("mystery powders science lab iodine vinegar baking soda cornstarch identification demo")},
+    {type:"video",title:"Iodine-Starch Test Explained",source:"YouTube - Bozeman Science",desc:"Why iodine turns blue-black with starch -- the triiodide ion inserting into the amylose helix. Perfect SciOly prep.",time:"7 min",url:YT("iodine starch test explained blue black amylose Bozeman Science")},
+    {type:"read",title:"Crime Busters Powder Reference Chart",source:"Google search",desc:"Complete powder properties table: crystal structure, solubility, pH, vinegar reaction, iodine reaction for all 10 standard powders.",time:"20 min",url:GS("Science Olympiad Crime Busters mystery powders properties chart all 10 powders reference")},
+    {type:"activity",title:"4-Powder ID practice lab",source:"Home lab",desc:"Label 4 cups A-D with unknown powders. Test each with water, vinegar, iodine, and pH strip. Fill in a results table. Identify each. Repeat until under 10 minutes.",time:"40 min",url:null}
+  ]},
+  3:{resources:[
+    {type:"video",title:"Calcium Carbonate + Acid Reaction",source:"YouTube",desc:"Why CaCO3 fizzes with acid -- CO2 produced. Compare to baking soda: same gas, different solubility.",time:"6 min",url:YT("calcium carbonate hydrochloric acid reaction CO2 bubbles chemistry")},
+    {type:"video",title:"How Plaster of Paris Sets -- Chemistry",source:"YouTube - Reactions ACS",desc:"CaSO4*0.5H2O absorbs water and recrystallizes into gypsum -- the chemistry behind the hardening.",time:"7 min",url:YT("plaster of Paris how it sets chemistry calcium sulfate gypsum hardening Reactions ACS")},
+    {type:"read",title:"Complete Powder Identification Flowchart",source:"Google search",desc:"Decision tree for all 10 Crime Busters powders -- fizz with acid first, then iodine, then solubility, then crystal/texture.",time:"20 min",url:GS("Science Olympiad Crime Busters powder identification flowchart all 10 powders decision tree")},
+    {type:"activity",title:"Blind powder speed drill -- 6 unknowns",source:"Home lab",desc:"Have a partner secretly label 6 cups with any 6 of the 10 powders. Use your flowchart to identify all 6. Target: under 15 minutes. Repeat and improve.",time:"45 min",url:null}
+  ]},
+  4:{resources:[
+    {type:"video",title:"Paper Chromatography Explained",source:"YouTube - Tyler DeWitt",desc:"How paper chromatography works, why pigments travel different distances, and Rf value calculation with examples.",time:"9 min",url:YT("paper chromatography explained Tyler DeWitt Rf value calculation")},
+    {type:"video",title:"Chromatography Lab Technique Tips",source:"YouTube",desc:"Common mistakes and pro tips for competition: pencil line, solvent level, paper position, when to stop.",time:"7 min",url:YT("paper chromatography lab technique tips mistakes SciOly forensics competition")},
+    {type:"read",title:"Rf Value Calculation",source:"khanacademy.org",desc:"Clear walkthrough of Rf = distance of spot / distance of solvent front, with worked examples and practice.",time:"15 min",url:"https://www.khanacademy.org/science/ap-chemistry-beta/x2eef969c74e0d802:separation-and-purification/x2eef969c74e0d802:chromatography/a/paper-chromatography"},
+    {type:"activity",title:"Ink chromatography -- 4 markers",source:"Home lab",desc:"Test black, blue, brown, and green washable markers with water solvent. Record all color bands and Rf values for each. Which marker has the most components? Can you match 2 strips as the same ink?",time:"45 min",url:null}
+  ]},
+  5:{resources:[
+    {type:"video",title:"Fingerprint Patterns: Arch, Loop, and Whorl",source:"YouTube - SciShow",desc:"Classification of the 3 fingerprint pattern types, what deltas are, and how forensic scientists use them.",time:"8 min",url:YT("fingerprint patterns arch loop whorl delta forensic science classification SciShow")},
+    {type:"video",title:"How Fingerprints Are Lifted -- Forensics Demo",source:"YouTube",desc:"Graphite powder dusting, tape lifting, and cyanoacrylate fuming demonstrated step by step.",time:"9 min",url:YT("how fingerprints are lifted forensics dusting powder cyanoacrylate superglue fuming technique demo")},
+    {type:"read",title:"Fingerprint Classification Guide",source:"Google search",desc:"Detailed breakdown of loops (ulnar vs radial), whorls (plain vs double loop vs accidental), and arch vs tented arch.",time:"15 min",url:GS("fingerprint classification guide arch loop whorl delta forensic science detailed")},
+    {type:"activity",title:"Fingerprint collection and classification",source:"Home lab",desc:"Press fingers on glass. Rub pencil on paper to make graphite dust. Brush gently over print. Lift with clear tape onto white cardstock. Classify each finger's pattern type.",time:"35 min",url:null}
+  ]},
+  6:{resources:[
+    {type:"video",title:"Fiber Burn Test -- Identifying Textiles",source:"YouTube",desc:"Side-by-side burn tests for cotton, polyester, nylon, wool, and silk with descriptions of smell, flame, and ash.",time:"10 min",url:YT("fiber burn test textile identification cotton polyester nylon wool silk forensics")},
+    {type:"video",title:"Synthetic Polymers Explained",source:"YouTube - CrashCourse Chemistry",desc:"Polymer chemistry: addition vs condensation polymers -- explains why polyester and nylon burn and melt differently.",time:"12 min",url:YT("synthetic polymers explained CrashCourse chemistry nylon polyester addition condensation")},
+    {type:"read",title:"Forensic Fiber Identification Reference",source:"Google search",desc:"Full reference table: burn characteristics, microscopic appearance, and chemical solubility for all major fiber types.",time:"20 min",url:GS("forensic fiber identification burn test microscopy solubility cotton polyester nylon wool silk acrylic table")},
+    {type:"activity",title:"Burn test with 4 fabric types",source:"Home lab -- adult supervision required",desc:"Cut 1-inch strips of cotton, polyester, nylon, and wool. Burn each with tweezers over a candle. Record flame behavior, smell, and ash for each. Make a results table and identify each blind.",time:"40 min",url:null}
+  ]},
+  7:{resources:[
+    {type:"video",title:"Hair Analysis in Forensic Science",source:"YouTube",desc:"How forensic scientists examine hair structure under microscopy -- cuticle scale pattern, medulla type, and root analysis.",time:"8 min",url:YT("hair analysis forensic science microscopy cuticle medulla human animal hair comparison")},
+    {type:"video",title:"Human vs Animal Hair Under the Microscope",source:"YouTube",desc:"Side-by-side comparison: human vs dog, cat, and rabbit hair -- medullary index differences and scale patterns.",time:"7 min",url:YT("human vs animal hair under microscope forensics medullary index medulla cuticle comparison")},
+    {type:"read",title:"Forensic Hair Analysis Guide",source:"Google search",desc:"Detailed reference on hair structure: cuticle types (coronal, spinous, imbricate), medullary patterns, and medullary index calculation.",time:"20 min",url:GS("forensic hair analysis guide cuticle medullary index human vs animal comparison structure")},
+    {type:"activity",title:"Mount and compare hair samples",source:"Home lab",desc:"Mount 3 hair samples (your own plus 2 pet hairs) on slides with tape. Under a hand lens: estimate medullary index (medulla width / total width), note scale pattern, note color banding. Which is most clearly animal?",time:"30 min",url:null}
+  ]},
+  8:{resources:[
+    {type:"video",title:"Plastic Recycling Codes Explained",source:"YouTube - SciShow",desc:"All 7 recycling codes, what polymers they represent, and which are recyclable vs not -- with real product examples.",time:"8 min",url:YT("plastic recycling codes 1 through 7 explained chemistry types SciShow polymer")},
+    {type:"video",title:"Density of Plastics -- Float or Sink?",source:"YouTube",desc:"Which plastics float (density less than 1.0) and which sink, and how to use this as a quick identification test.",time:"7 min",url:YT("density plastics float sink water test identification polymer chemistry forensics")},
+    {type:"read",title:"Plastic Identification Methods",source:"Google search",desc:"Full reference: density values, burn characteristics, solubility in acetone, and recycling codes for all 7 major plastic types.",time:"20 min",url:GS("plastic identification methods density burn test solubility recycling codes forensic science chart all types")},
+    {type:"activity",title:"Plastic density lab -- float or sink",source:"Home lab",desc:"Collect 5 plastic items (bottle cap, grocery bag, foam cup, bottle, container). Test each in water. Record: float or sink. Find the recycling code. Build a density comparison table.",time:"30 min",url:null}
+  ]},
+  9:{resources:[
+    {type:"video",title:"pH Scale and Indicators Explained",source:"YouTube - TED-Ed",desc:"How pH measures hydrogen ion concentration and how indicators change color across the scale.",time:"6 min",url:YT("pH scale indicators explained TED-Ed acid base chemistry")},
+    {type:"video",title:"Red Cabbage pH Indicator Lab",source:"YouTube",desc:"Making your own indicator from red cabbage juice and testing 8 household liquids -- perfect Crime Busters prep.",time:"8 min",url:YT("red cabbage pH indicator lab household liquids acid base results")},
+    {type:"read",title:"Conductivity of Ionic vs Molecular Solutions",source:"Google search",desc:"Why ionic solutions (salt water, acids, bases) conduct electricity and molecular solutions (sugar water) do not.",time:"15 min",url:GS("conductivity ionic solutions electrolytes vs molecular solutions chemistry explained")},
+    {type:"activity",title:"Unknown liquid classification lab",source:"Home lab",desc:"Test 5 liquids (water, lemon juice, baking soda solution, dish soap, vinegar) with pH strips and red cabbage indicator. Record solubility of sugar and salt in each. Build a full properties table.",time:"35 min",url:null}
+  ]},
+  10:{resources:[
+    {type:"video",title:"ABO Blood Typing Explained",source:"YouTube - Bozeman Science",desc:"Antigens, antibodies, and agglutination -- how anti-A and anti-B sera reveal blood type. Covers universal donor and recipient.",time:"9 min",url:YT("ABO blood typing explained antigens antibodies agglutination universal donor recipient Bozeman Science")},
+    {type:"video",title:"Bloodstain Pattern Analysis",source:"YouTube",desc:"How shape, size, and direction of bloodstains reveal what happened at a scene -- angle of impact and movement direction.",time:"10 min",url:YT("bloodstain pattern analysis forensic science impact angle shape direction movement")},
+    {type:"read",title:"How Luminol Detects Blood",source:"Google search",desc:"How Luminol reacts with iron in hemoglobin to produce blue-white chemiluminescence, even on surfaces cleaned with bleach.",time:"15 min",url:GS("luminol blood detection forensic science hemoglobin iron chemiluminescence how it works")},
+    {type:"activity",title:"Bloodstain pattern simulation lab",source:"Home lab",desc:"Fill a dropper with red food coloring + water. Drop from 10 cm, 30 cm, 50 cm onto white paper. Tilt paper to 45 degrees and drop. Measure stain diameter and tail length. What is the relationship between height and stain size?",time:"35 min",url:null}
+  ]},
+  11:{resources:[
+    {type:"video",title:"Soil Science: What Makes Soil Different?",source:"YouTube - SciShow",desc:"Soil horizons, particle size (clay vs silt vs sand), organic matter content, and how properties vary by location.",time:"8 min",url:YT("soil science horizons particle size clay silt sand organic matter location SciShow")},
+    {type:"video",title:"Glass Fracture Evidence in Forensics",source:"YouTube",desc:"How glass fracture patterns (radial vs concentric cracks) reveal direction and sequence of impacts at crime scenes.",time:"7 min",url:YT("glass fracture evidence forensics radial concentric cracks direction sequence impact")},
+    {type:"read",title:"Trace Evidence in Forensic Science",source:"Google search",desc:"Overview of how soil, glass, and pollen are collected, preserved, and compared as trace evidence in investigations.",time:"20 min",url:GS("trace evidence forensic science soil glass pollen collection comparison analysis forensics")},
+    {type:"activity",title:"Soil comparison lab -- 3 locations",source:"Home activity",desc:"Collect soil from 3 different spots. Test each: color on white paper, pH strip, texture (rub between fingers), and particle settling (shake in jar of water, observe what settles first). Build a comparison table.",time:"40 min",url:null}
+  ]},
+  12:{resources:[
+    {type:"video",title:"Crime Busters Competition Strategy",source:"YouTube search",desc:"Former competitors walk through time management, station triage, task division, and writing a strong final analysis.",time:"10 min",url:YT("Science Olympiad Crime Busters competition strategy tips winning time management triage")},
+    {type:"read",title:"ScioVirtual Crime Busters Study Guide",source:"sciovirtual.org",desc:"Gold-medalist-written guide covering all evidence types, qualitative analysis, and competition strategy.",time:"25 min",url:"https://learn.sciovirtual.org/learn-chem-phys-events-div-b/crime-busters"},
+    {type:"read",title:"Macomb SciOly Crime Busters Resources",source:"macombso.org",desc:"Exceptional free resources: rules clarifications, powder charts, FAQs, and strategy notes from experienced coaches.",time:"15 min",url:"https://macombso.org/crime"},
+    {type:"activity",title:"Full timed mock competition",source:"Simulation",desc:"Print a past Crime Busters test (see Past Papers tab). Set a 50-minute timer. Run all stations (powders, chromatography, fingerprints). Write a full final analysis naming the suspect. Grade yourself.",time:"50 min",url:GS("Science Olympiad Crime Busters practice test printable mock competition 2024 2025")}
+  ]},
+  13:{resources:[
+    {type:"video",title:"DNA Fingerprinting Explained",source:"YouTube - TED-Ed",desc:"How gel electrophoresis separates DNA fragments by size to create a unique genetic profile for identification.",time:"8 min",url:YT("DNA fingerprinting gel electrophoresis explained TED-Ed forensics crime")},
+    {type:"video",title:"How AFIS Works -- FBI Fingerprint Database",source:"YouTube",desc:"How the Automated Fingerprint Identification System matches minutiae patterns across millions of database records.",time:"7 min",url:YT("AFIS automated fingerprint identification system FBI how it works minutiae forensic science")},
+    {type:"read",title:"History of Forensic Science Timeline",source:"Google search",desc:"Key milestones: Bertillon system (1879), fingerprint classification (1892), Locard's principle (1910), DNA profiling (1984), CODIS established (1998).",time:"15 min",url:GS("history forensic science timeline milestones Bertillon fingerprinting DNA CODIS chronological")},
+    {type:"activity",title:"Forensic trivia flashcard speed round",source:"Review activity",desc:"Make 20 flashcards: one fact from each of Weeks 1-13. Have a partner quiz you -- 5 seconds per card. Aim for 85% accuracy before moving on.",time:"30 min",url:null}
+  ]},
+  14:{resources:[
+    {type:"video",title:"SciOly Crime Busters Full Review",source:"YouTube search",desc:"Search for the most recent season review video -- updated annually with exact topic emphases and test format changes.",time:"20 min",url:YT("Science Olympiad Crime Busters review 2025 2026 Div B complete all topics")},
+    {type:"read",title:"Scioly.org Test Exchange -- Crime Busters",source:"scioly.org",desc:"Community-contributed past tests from dozens of invitationals -- the best single source for free timed practice tests.",time:"30 min",url:"https://scioly.org/forums/viewtopic.php?t=7695"},
+    {type:"read",title:"Macomb SciOly Resources",source:"macombso.org",desc:"Rules clarifications, powder reaction charts, FAQs, and past test references. Bookmark this page.",time:"15 min",url:"https://macombso.org/crime"},
+    {type:"activity",title:"Partner mock competition drill",source:"Competition prep",desc:"With your partner: one person handles lab stations, one handles trivia and final analysis. Switch roles for the second run. Time your final analysis writing -- target under 5 minutes for a complete paragraph.",time:"50 min",url:null},
+    {type:"activity",title:"Powder chart from memory drill",source:"Drill",desc:"Without notes, fill in the complete 10-powder reaction table (salt, sugar, cornstarch, baking soda, flour, calcium carbonate, plaster of Paris, yeast, gelatin, cornmeal). Check yourself. Repeat until 100% correct.",time:"20 min",url:null}
+  ]}
+};
+const TESTS={
+  1:[
+    {type:"mc",q:"Which of the following BEST describes Locard's Exchange Principle?",choices:["A. Every crime leaves behind a motive","B. Every contact between two objects leaves a trace","C. All physical evidence is destroyed at the crime scene","D. DNA evidence is always the most reliable type"],answer:"B",explanation:"Locard's Exchange Principle states that every contact between a person and an environment results in an exchange of trace materials -- the foundation of all forensic evidence."},
+    {type:"mc",q:"A forensic investigator finds a white powder at a crime scene and at a suspect's home. What is the FIRST thing she should do?",choices:["A. Taste the powder to identify it","B. Document and photograph both samples before testing","C. Mix the two samples together for a direct comparison","D. Discard the smaller crime scene sample"],answer:"B",explanation:"Chain of custody requires thorough documentation before any handling or testing. Contaminating or mixing samples destroys their evidentiary value in court."},
+    {type:"mc",q:"In a Crime Busters competition, evidence is collected from which two locations?",choices:["A. The lab and the hospital","B. The crime scene cup and the suspects' cups","C. Witness statements and DNA databases","D. Weather reports and security cameras"],answer:"B",explanation:"Students must match physical evidence from Cup 1 (the crime scene) to evidence from each suspect's cup to identify the perpetrator."},
+    {type:"mc",q:"Which branch of science forms the FOUNDATION of forensic chemistry?",choices:["A. Astronomy","B. Ecology","C. Analytical chemistry","D. Marine biology"],answer:"C",explanation:"Forensic chemistry applies analytical chemistry techniques -- identifying unknown substances through systematic physical and chemical tests."},
+    {type:"mc",q:"A latent fingerprint is BEST described as:",choices:["A. A print left in blood that is already visible","B. A print pressed into clay or wax","C. An invisible print left by the oils and sweat of skin","D. A print intentionally planted by a suspect"],answer:"C",explanation:"Latent prints are invisible to the naked eye, formed from oils, amino acids, and sweat secreted by skin. They must be developed using powder, chemicals, or light."},
+    {type:"mc",q:"Which of the following is NOT a category of physical evidence typically tested in Crime Busters?",choices:["A. Unknown powders","B. Ink chromatography","C. Fingerprints","D. Polygraph readings"],answer:"D",explanation:"Crime Busters focuses on physical and chemical evidence: powders, chromatography, fibers, fingerprints, and liquids. Polygraphs measure physiological responses and are not physical evidence."},
+    {type:"mc",q:"A forensic scientist observes a white powder that fizzes when vinegar is added. The MOST likely identity is:",choices:["A. Salt","B. Cornstarch","C. Baking soda","D. Sugar"],answer:"C",explanation:"Baking soda (NaHCO3) reacts with acetic acid in vinegar to produce CO2 gas, causing fizzing. Salt, cornstarch, and sugar do not react with dilute acid."},
+    {type:"sa",q:"Explain what chain of custody means and why it matters in forensic science.",answer:"Chain of custody is the documented, chronological record of who has handled a piece of evidence from the moment it is collected until it appears in court. It matters because any break in the chain -- such as evidence being left unattended or handled by unauthorized people -- can make the evidence inadmissible in court. Prosecutors must prove the evidence has not been tampered with or contaminated.",explanation:""},
+    {type:"mc",q:"Forensic scientists run multiple tests on a single unknown substance rather than relying on one test because:",choices:["A. It satisfies regulatory requirements","B. One test can give a false positive; multiple tests build a reliable identification profile","C. Each test is required by law","D. More tests always produce faster results"],answer:"B",explanation:"No single chemical test is 100% conclusive for all substances. Running multiple tests (pH, solubility, iodine, vinegar) creates a profile that uniquely identifies the substance."},
+    {type:"mc",q:"The scientific term for the transfer of fibers from one person to another during contact is:",choices:["A. Diffusion","B. Cross-contamination","C. Locard transfer","D. Electrostatic attraction"],answer:"C",explanation:"Locard transfer refers to the exchange of trace materials -- including fibers, hair, and soil -- when two objects or people come into contact, per Locard's Exchange Principle."},
+    {type:"mc",q:"A Crime Busters station has 5 suspect cups and 1 crime scene cup, each potentially containing 1-3 powders. The investigator's PRIMARY goal is:",choices:["A. Identify every powder by its full chemical name","B. Match the crime scene powder(s) to the correct suspect cup(s)","C. Create a complete flowchart of all reactions observed","D. Determine the exact pH of every cup"],answer:"B",explanation:"While identifying each powder helps, the ultimate goal is determining which suspect(s) had the same powder(s) as the crime scene -- that match implicates the perpetrator."},
+    {type:"mc",q:"Which statement about physical evidence is TRUE?",choices:["A. Physical evidence is generally more objective than eyewitness testimony","B. Physical evidence can only exonerate suspects, never convict them","C. Physical evidence must be collected only by police officers","D. Trace evidence from contact always survives intact indefinitely"],answer:"A",explanation:"Research consistently shows that physical evidence is more objective and reliable than eyewitness testimony, which is prone to memory errors, bias, and suggestion."},
+    {type:"sa",q:"A student is given 3 unknown white powders to identify. Describe how she should organize her testing to avoid contamination and confusion.",answer:"The student should label each cup clearly with a unique letter before starting. She should use a separate clean toothpick or dropper for each test and each sample -- never cross-contaminating. She should add reagents in a consistent order for every sample (e.g., water, then vinegar, then iodine) and record results in a table after each test. She should complete all tests on one substance before moving to the next.",explanation:""},
+    {type:"mc",q:"In SciOly Crime Busters, the FINAL ANALYSIS section requires students to:",choices:["A. List all the chemicals they used during testing","B. Name the suspect and explain all supporting evidence","C. Draw diagrams of every piece of evidence collected","D. Predict outcomes if different reagents were combined"],answer:"B",explanation:"The final analysis is the culminating section where students state which suspect committed the crime and provide a written argument backed by all the evidence collected."},
+    {type:"mc",q:"Which of the following is an example of trace evidence?",choices:["A. A signed confession","B. A security camera video","C. Pet hair found on a suspect's jacket","D. A witness statement"],answer:"C",explanation:"Trace evidence refers to small physical materials transferred between people or places -- such as hair, fibers, soil, glass, or pollen -- that link a suspect to a crime scene."}
+  ],
+  2:[
+    {type:"mc",q:"What is the EXPECTED result when iodine solution is added to cornstarch?",choices:["A. No color change","B. Orange-red color","C. Blue-black color","D. Fizzing and bubbles"],answer:"C",explanation:"Iodine (triiodide ion, I3-) inserts into the helical structure of amylose starch, producing the characteristic blue-black color through a charge-transfer complex."},
+    {type:"mc",q:"You add vinegar to an unknown white powder and observe vigorous fizzing. The powder is MOST likely:",choices:["A. Salt","B. Baking soda","C. Cornstarch","D. Sugar"],answer:"B",explanation:"Baking soda (NaHCO3) reacts with acetic acid (vinegar) to produce CO2 gas: NaHCO3 + CH3COOH -> CO2 + H2O + CH3COONa. Salt, cornstarch, and sugar do not react."},
+    {type:"mc",q:"Under a hand lens, salt crystals appear:",choices:["A. Irregular and rounded","B. Perfect cubes or square prisms","C. Flat hexagonal plates","D. Long needle-shaped rods"],answer:"B",explanation:"Table salt (NaCl) forms a cubic crystal lattice, appearing as near-perfect tiny cubes or rectangular prisms under magnification -- the most distinctive physical property of salt."},
+    {type:"mc",q:"When cornstarch is mixed with water, the result is BEST described as:",choices:["A. A clear solution that turns blue","B. A fizzy reaction with gas bubbles","C. A non-Newtonian fluid (oobleck) that resists pressure","D. A solid paste that hardens permanently"],answer:"C",explanation:"Cornstarch and water make oobleck, a non-Newtonian fluid that acts solid under pressure and liquid at rest. It does NOT dissolve to a clear solution like salt does."},
+    {type:"mc",q:"Sugar crystals differ from salt crystals when viewed under a magnifying glass because sugar crystals are:",choices:["A. Cubic and perfectly regular","B. Irregular and slightly rounded","C. Flat hexagonal plates","D. Always completely transparent"],answer:"B",explanation:"Sugar (sucrose) forms monoclinic crystals that appear irregular and somewhat rounded, unlike salt's near-perfect cubes. This is the key physical difference between the two."},
+    {type:"mc",q:"Which of the following powders has a pH of approximately 9 (basic)?",choices:["A. Cornstarch","B. Sugar","C. Baking soda","D. Salt"],answer:"C",explanation:"Baking soda (sodium bicarbonate, NaHCO3) is a mild base with a pH of approximately 8-9. Salt, sugar, and cornstarch are all essentially neutral (pH ~7)."},
+    {type:"mc",q:"A powder does NOT fizz with vinegar and does NOT turn blue-black with iodine, and it dissolves completely in water to form a clear solution. It is MOST likely:",choices:["A. Cornstarch","B. Baking soda","C. Salt or sugar","D. Calcium carbonate"],answer:"C",explanation:"Both salt and sugar: produce no reaction with vinegar, produce no reaction with iodine, and dissolve completely in water. Crystal shape under magnification distinguishes them."},
+    {type:"sa",q:"A student tests an unknown white powder: with water it dissolves and forms oobleck. With vinegar: no reaction. With iodine: turns blue-black. What is the powder? Explain your reasoning.",answer:"The powder is cornstarch. The key identifier is the blue-black color with iodine, caused by triiodide ions binding into the helical amylose structure. Cornstarch does not dissolve cleanly in water -- it forms oobleck (a non-Newtonian fluid). It does not react with vinegar. The iodine result is definitive and distinguishes cornstarch from all other standard Crime Busters powders.",explanation:""},
+    {type:"mc",q:"If a powder fizzes with vinegar but does NOT turn blue-black with iodine, it is MOST consistent with:",choices:["A. Cornstarch","B. Flour","C. Baking soda","D. Plaster of Paris"],answer:"C",explanation:"Baking soda fizzes vigorously with acid (vinegar) but has no starch and does not react with iodine. Both cornstarch and flour react with iodine. Plaster of Paris does not fizz with vinegar."},
+    {type:"mc",q:"Why should you NEVER use process of elimination as your ONLY method to identify a powder in Crime Busters?",choices:["A. It takes too long and wastes time","B. Competition rules explicitly forbid it","C. If a reagent is missing or malfunctions, you cannot confirm an identification","D. Process of elimination always produces the wrong answer"],answer:"C",explanation:"If one reagent is unavailable at a competition station, any substance identified purely by elimination becomes unidentifiable. Always confirm with a POSITIVE test result."},
+    {type:"mc",q:"Which reagent MOST reliably distinguishes cornstarch from salt in a single test?",choices:["A. Water","B. Vinegar","C. Iodine","D. pH paper"],answer:"C",explanation:"Iodine turns blue-black with cornstarch (starch present) and shows no reaction with salt. This is the fastest and most definitive single test between these two powders."},
+    {type:"mc",q:"The blue-black color produced when iodine contacts starch is caused by:",choices:["A. The iodine oxidizing glucose molecules in starch","B. Triiodide ions (I3-) entering the helical channel of amylose","C. A pH change from acidic to basic","D. The formation of an insoluble precipitate"],answer:"B",explanation:"Triiodide ions fit inside the helical channel of amylose (the linear component of starch), creating a charge-transfer complex that absorbs visible light and appears blue-black."},
+    {type:"sa",q:"Build a mini identification table. For salt, sugar, baking soda, and cornstarch: list their reaction result with water, vinegar, iodine, and pH paper.",answer:"Salt: water=dissolves clear, vinegar=no reaction, iodine=no reaction, pH=7. Sugar: water=dissolves clear, vinegar=no reaction, iodine=no reaction, pH=7. Baking soda: water=dissolves, vinegar=vigorous fizzing (CO2 gas), iodine=no reaction, pH=8-9. Cornstarch: water=oobleck/does not dissolve, vinegar=no reaction, iodine=blue-black color, pH=7.",explanation:""},
+    {type:"mc",q:"A suspect claims the white powder in their backpack is salt. The crime scene powder turned blue-black with iodine. The investigator's BEST response is:",choices:["A. Accept the suspect's claim since salt is common","B. Test the suspect powder with iodine -- if blue-black, it is NOT salt","C. Mix both powders together to compare","D. Identify by elimination since iodine is already used"],answer:"B",explanation:"Salt does not react with iodine. If the suspect's powder turns blue-black, it contains starch and is not salt -- directly contradicting the suspect's claim."},
+    {type:"mc",q:"Which pair of tests TOGETHER most reliably distinguishes salt from sugar?",choices:["A. Iodine and vinegar","B. pH and iodine","C. Crystal shape under magnification and water solubility","D. Color and smell"],answer:"C",explanation:"Both salt and sugar dissolve in water and are neutral (pH 7), and neither reacts with vinegar or iodine. Crystal shape is the key difference: salt = cubic cubes, sugar = irregular rounded crystals."}
+  ],
+  3:[
+    {type:"mc",q:"When plaster of Paris (calcium sulfate hemihydrate) is mixed with water, it:",choices:["A. Fizzes and produces CO2 gas","B. Turns blue-black with iodine","C. Hardens into a rigid solid as it rehydrates to gypsum","D. Dissolves completely to form a clear solution"],answer:"C",explanation:"Plaster of Paris (CaSO4 * 0.5H2O) absorbs water and recrystallizes into gypsum (CaSO4 * 2H2O), forming interlocking crystals that harden into a rigid solid."},
+    {type:"mc",q:"Calcium carbonate is DIFFERENT from baking soda when treated with vinegar because:",choices:["A. Calcium carbonate does not react with any acid","B. Calcium carbonate is insoluble in water and fizzes more slowly than baking soda","C. Only baking soda contains any carbonate group","D. Calcium carbonate turns blue-black with iodine"],answer:"B",explanation:"Both fizz with acid, but calcium carbonate is insoluble in water and reacts more slowly. Baking soda dissolves cleanly in water and fizzes immediately and vigorously."},
+    {type:"mc",q:"Yeast pellets are MOST easily distinguished from other white powders by:",choices:["A. Their pure white cubic crystal shape","B. Their tan color and distinctive yeasty bread-like smell","C. Violent fizzing when vinegar is added","D. Blue-black color when iodine is added"],answer:"B",explanation:"Yeast pellets are tan-colored (not white) and have a distinctive fermentation odor -- both unique properties among the 10 standard Crime Busters powders."},
+    {type:"mc",q:"Flour differs from cornstarch when mixed with water because flour:",choices:["A. Dissolves to a perfectly clear solution","B. Turns blue-black with water alone","C. Forms a sticky, elastic paste containing gluten proteins","D. Fizzes vigorously from the gluten reacting"],answer:"C",explanation:"Flour contains gluten proteins that form a sticky, elastic dough when mixed with water. Cornstarch makes oobleck. Neither dissolves to a clear solution."},
+    {type:"mc",q:"A powder does NOT fizz with vinegar, does NOT dissolve in water (instead it sets hard), and shows NO reaction with iodine. It is MOST likely:",choices:["A. Baking soda","B. Cornstarch","C. Plaster of Paris","D. Calcium carbonate"],answer:"C",explanation:"Plaster of Paris uniquely hardens in water -- no other standard Crime Busters powder does this. Calcium carbonate fizzes with acid; cornstarch reacts with iodine."},
+    {type:"mc",q:"The chemical formula for calcium carbonate is:",choices:["A. NaHCO3","B. CaSO4","C. CaCO3","D. NaCl"],answer:"C",explanation:"Calcium carbonate (CaCO3) is the chemical in limestone, chalk, and marble. NaHCO3 is baking soda; CaSO4 is calcium sulfate (plaster of Paris base); NaCl is salt."},
+    {type:"mc",q:"Which powder turns dark blue-black to black with iodine AND forms a clumpy paste (not oobleck) when water is added?",choices:["A. Cornstarch","B. Flour","C. Salt","D. Baking soda"],answer:"B",explanation:"Flour contains both starch (amylose) and gluten proteins. The iodine-starch reaction produces a dark color. Unlike cornstarch, flour forms a clumpy, sticky paste rather than oobleck when water is added."},
+    {type:"sa",q:"A student observes a powder that does not react with vinegar, does not react with iodine, and forms a hard solid when water is added. Name the powder and explain the chemistry of why it hardens.",answer:"The powder is plaster of Paris (calcium sulfate hemihydrate, CaSO4 * 0.5H2O). When water is added, the calcium sulfate hemihydrate molecules absorb water and recrystallize into gypsum (CaSO4 * 2H2O). The interlocking gypsum crystals form a rigid, solid structure. The process is exothermic -- the mixture may feel slightly warm as it sets.",explanation:""},
+    {type:"mc",q:"In building a powder identification flowchart, the MOST efficient FIRST branch is to test:",choices:["A. Crystal shape under magnification","B. Whether the powder fizzes with vinegar (acid test)","C. Whether the powder turns blue with iodine","D. The color of the powder"],answer:"B",explanation:"The vinegar test quickly separates the fizzing powders (baking soda, calcium carbonate, Alka-Seltzer) from the non-fizzing group -- the most efficient first branch eliminates the most powders."},
+    {type:"mc",q:"Cornmeal differs from cornstarch because cornmeal:",choices:["A. Does not contain any starch","B. Has a coarser, gritty texture and gives a weaker iodine reaction","C. Fizzes vigorously with vinegar","D. Dissolves completely in cold water"],answer:"B",explanation:"Cornmeal is ground corn and is much coarser and grittier than fine white cornstarch. It does contain starch and gives some blue-black color with iodine, but less dramatically than pure cornstarch."},
+    {type:"mc",q:"Gelatin is BEST distinguished from other Crime Busters powders by:",choices:["A. Blue-black color with iodine","B. Vigorous fizzing with vinegar","C. Forming a gel or jelly-like consistency when dissolved in warm water and then cooled","D. Hardening permanently like plaster when wet"],answer:"C",explanation:"Gelatin (a protein) dissolves in warm water and forms a characteristic, elastic gel when cooled. No other standard Crime Busters powder produces this behavior."},
+    {type:"mc",q:"A competition cup contains 2 mixed powders. It fizzes with vinegar AND turns blue-black with iodine. The MOST likely combination is:",choices:["A. Salt and sugar","B. Baking soda and cornstarch","C. Flour and yeast","D. Gelatin and plaster of Paris"],answer:"B",explanation:"Baking soda accounts for the fizz with vinegar (acid-base reaction); cornstarch accounts for the blue-black with iodine (starch test). These two results together point specifically to that combination."},
+    {type:"sa",q:"Rank these 5 powders from MOST to LEAST easy to identify using ONLY iodine and vinegar, and explain your reasoning: salt, baking soda, cornstarch, flour, plaster of Paris.",answer:"Easiest: Cornstarch -- bright blue-black with iodine is extremely distinctive. Baking soda -- vigorous CO2 fizz with vinegar is very distinctive. Flour -- dark blue-black with iodine but less vivid than cornstarch. Plaster of Paris -- no reaction to either test, but its behavior in water (hardening) is unique, so it needs a third test. Hardest: Salt -- no reaction to either test and indistinguishable from sugar, plaster, or gelatin using only these two reagents.",explanation:""},
+    {type:"mc",q:"The chemical reaction when baking soda is mixed with vinegar is BEST described as:",choices:["A. A synthesis reaction forming one large product","B. An acid-base reaction producing CO2 gas, water, and sodium acetate","C. A combustion reaction releasing heat and light","D. A polymerization reaction forming long carbon chains"],answer:"B",explanation:"NaHCO3 + CH3COOH -> CH3COONa + H2O + CO2. This is an acid-base neutralization. The CO2 gas causes fizzing."},
+    {type:"mc",q:"Which property of baking soda helps distinguish it from calcium carbonate, even though both fizz with vinegar?",choices:["A. Baking soda is brown or tan in color","B. Only calcium carbonate contains carbonate groups","C. Baking soda is soluble in water; calcium carbonate is insoluble","D. Calcium carbonate fizzes when iodine is added"],answer:"C",explanation:"Baking soda dissolves readily in water to form a clear solution. Calcium carbonate is insoluble and remains as a milky white suspension. This solubility difference is the key distinguishing test."}
+  ],
+  4:[
+    {type:"mc",q:"In paper chromatography, the Rf value is calculated as:",choices:["A. Distance traveled by solvent / distance traveled by pigment","B. Distance traveled by pigment spot / distance traveled by solvent front","C. Starting line distance / total paper length","D. Pigment color intensity / solvent volume added"],answer:"B",explanation:"Rf = distance traveled by pigment / distance traveled by solvent front. Values range from 0 to 1 and are characteristic for each pigment in a specific solvent system."},
+    {type:"mc",q:"Why must the starting line on a chromatography strip be drawn in PENCIL, not pen?",choices:["A. Pencil marks are easier to see under UV light","B. Pen ink would dissolve in the solvent and travel up the paper, contaminating results","C. Pencil marks absorb more solvent and help wicking","D. It is only an aesthetic competition requirement"],answer:"B",explanation:"Pen ink is soluble in the solvent (water or alcohol), so it would travel up the paper and mix with the test sample. Pencil graphite is insoluble and stays fixed at the start line."},
+    {type:"mc",q:"A pigment spot travels 3.6 cm and the solvent front travels 6.0 cm. What is the Rf value?",choices:["A. 0.40","B. 0.60","C. 1.67","D. 2.40"],answer:"B",explanation:"Rf = 3.6 / 6.0 = 0.60. Rf values must always be between 0 and 1. A value greater than 1 is impossible -- it would mean the pigment traveled farther than the solvent."},
+    {type:"mc",q:"In paper chromatography, the STATIONARY PHASE is:",choices:["A. The solvent (water or alcohol) that moves up","B. The paper (cellulose)","C. The ink being separated","D. The beaker holding the solvent"],answer:"B",explanation:"The stationary phase (paper/cellulose) stays fixed. The mobile phase (solvent) moves through it, carrying pigment molecules at different rates based on their relative affinity for each phase."},
+    {type:"mc",q:"Two ink samples produce these Rf values for their blue pigment: Sample X = 0.62, Sample Y = 0.62 (same solvent). What can you most reasonably conclude?",choices:["A. They are definitively the same ink from the same pen","B. The blue pigments in both samples have the same affinity for the solvent system","C. One Rf value must be a measurement error","D. Sample X traveled twice as far as Sample Y"],answer:"B",explanation:"Matching Rf values suggest the pigments may be the same, but you cannot conclude absolute identity from Rf alone. You should also compare all other bands, their colors, and their relative positions."},
+    {type:"mc",q:"A student starts chromatography but accidentally puts the solvent ABOVE the ink starting line. What happens?",choices:["A. The ink separates normally -- it does not matter","B. The ink dissolves directly into the bulk solvent before it can separate, ruining the result","C. The Rf values will be exactly doubled","D. The separation will complete faster than normal"],answer:"B",explanation:"If solvent is above the start line, ink dissolves directly into it rather than migrating gradually up the paper by capillary action. Solvent MUST be below the starting line."},
+    {type:"mc",q:"A crime scene pen sample shows 3 bands: yellow (Rf=0.80), orange (Rf=0.55), red (Rf=0.30). A suspect's pen shows yellow (Rf=0.81), orange (Rf=0.55), red (Rf=0.29). What conclusion is MOST reasonable?",choices:["A. The inks are definitely different -- Rf values don't match","B. The inks are likely from the same source -- differences are within measurement error","C. Only the orange bands match, so the inks are different","D. No conclusion can be drawn from these results"],answer:"B",explanation:"Differences of 0.01-0.02 in Rf are within typical measurement error for paper chromatography. All three bands match in color and approximate Rf, strongly suggesting the inks are the same type."},
+    {type:"sa",q:"A student runs chromatography on a black marker. The solvent front travels 8.0 cm. She observes: blue band at 6.4 cm, red band at 4.0 cm, yellow band at 2.4 cm. Calculate the Rf value for each pigment.",answer:"Blue pigment: Rf = 6.4 / 8.0 = 0.80. Red pigment: Rf = 4.0 / 8.0 = 0.50. Yellow pigment: Rf = 2.4 / 8.0 = 0.30. Blue has the highest affinity for the mobile phase (solvent) and travels farthest. Yellow has the highest affinity for the stationary phase (paper) and travels least far.",explanation:""},
+    {type:"mc",q:"At a competition, chromatography takes 10-15 minutes to develop. The BEST competition strategy is:",choices:["A. Wait patiently and do nothing -- the strip needs silence","B. Start chromatography in the first 2 minutes, then work other stations while it develops","C. Speed it up by blowing gently on the strip","D. Skip chromatography if time is running low"],answer:"B",explanation:"Experienced competitors start their chromatography strip within the first 2 minutes (before solvent moves far), then work on powder ID and trivia while it develops -- maximizing time."},
+    {type:"mc",q:"Which of the following would cause INCORRECT Rf values in a chromatography experiment?",choices:["A. Using a metric ruler to measure distances","B. Allowing the solvent front to reach the very top of the paper before stopping","C. Using pencil for the starting line","D. Testing 3 different ink samples on the same strip with labeled positions"],answer:"B",explanation:"If the solvent reaches the top, the solvent front distance becomes the full paper length, but pigments that would travel further are constrained, giving artificially high Rf values for slower pigments."},
+    {type:"mc",q:"A pigment with a HIGH Rf value (close to 1.0) has:",choices:["A. High affinity for the stationary phase (paper)","B. High affinity for the mobile phase (solvent)","C. Equal affinity for both phases","D. Zero affinity for the solvent -- it does not travel"],answer:"B",explanation:"A high Rf means the pigment traveled far with the solvent front -- indicating higher affinity for the mobile phase (solvent) than for the stationary phase (paper)."},
+    {type:"mc",q:"If an unknown ink and a reference ink show ALL matching Rf values AND matching band colors in the same solvent, you can conclude:",choices:["A. The inks are absolutely identical with 100% certainty","B. The inks are consistent with being from the same source -- further testing may confirm","C. One ink must be a forgery of the other","D. No conclusion is possible from chromatography alone"],answer:"B",explanation:"Matching Rf values and band colors in the same solvent is strong forensic evidence the inks are the same type. In Crime Busters this is sufficient to link a suspect. In real forensic labs, additional testing (mass spectrometry) would be done."},
+    {type:"sa",q:"Crime scene ink (X) is run alongside 3 suspects (A, B, C) in water solvent. Solvent front = 8.0 cm. Results: X has bands at 5.0 and 2.0 cm. A: 4.9 and 2.1 cm. B: 5.0 and 4.0 cm. C: 5.0 and 2.0 cm. Which suspect's ink matches? Show Rf calculations.",answer:"Sample C matches the crime scene ink X. X Rf values: 5.0/8.0 = 0.625 and 2.0/8.0 = 0.25. Sample A: 4.9/8.0 = 0.61 and 2.1/8.0 = 0.26 -- close but the second band differs slightly. Sample B: 5.0/8.0 = 0.625 and 4.0/8.0 = 0.50 -- the second band (0.50) is completely different from X (0.25), ruling it out. Sample C: 5.0/8.0 = 0.625 and 2.0/8.0 = 0.25 -- perfect match to both bands in X.",explanation:""},
+    {type:"mc",q:"The mobile phase in paper chromatography is:",choices:["A. The paper (cellulose)","B. The pencil mark at the start line","C. The solvent (water or alcohol) that moves up the paper","D. The ink pigment molecules themselves"],answer:"C",explanation:"The mobile phase moves through the stationary phase, carrying dissolved pigments with it at different rates depending on each pigment's polarity and affinity for each phase."},
+    {type:"mc",q:"Isopropyl alcohol is sometimes used instead of water as the chromatography solvent because:",choices:["A. Alcohol is always cheaper than water","B. Different solvents separate different pigments, providing more complete information","C. Water destroys paper chromatography strips","D. Alcohol produces more vivid visible colors in the bands"],answer:"B",explanation:"Water-soluble and alcohol-soluble pigments behave differently in each solvent, giving different separations. Using both solvents provides a more complete ink profile for matching unknowns."}
+  ],
+  5:[
+    {type:"mc",q:"Which fingerprint pattern has NO deltas (triradii)?",choices:["A. Loop","B. Whorl","C. Arch","D. Accidental whorl"],answer:"C",explanation:"Arches have no deltas. Loops have exactly one delta. Whorls have exactly two deltas (triradii -- the points where three line systems meet)."},
+    {type:"mc",q:"Approximately what percentage of the human population has loop fingerprint patterns?",choices:["A. 5%","B. 30%","C. 65%","D. 95%"],answer:"C",explanation:"Loops are the most common fingerprint pattern, occurring in approximately 60-65% of the population. Whorls are second (~30%), and arches are rare (~5%)."},
+    {type:"mc",q:"Graphite powder develops a latent fingerprint by:",choices:["A. Dissolving the oils in the print to make them visible","B. Adhering to the oils and amino acids in the print to reveal ridge detail","C. Reacting chemically with the amino acids to form a colored compound","D. Absorbing moisture from the print to increase contrast"],answer:"B",explanation:"Graphite powder is applied with a soft brush. The fine particles adhere physically to the oils and amino acids of the latent print, making the ridge pattern visible."},
+    {type:"mc",q:"Cyanoacrylate (superglue) fuming develops fingerprints by:",choices:["A. Dissolving the oils in the print","B. Polymerizing onto amino acids and fatty acids in the print residue, forming a white cast","C. Burning the skin cells deposited in the print","D. Absorbing moisture from the print and expanding"],answer:"B",explanation:"Superglue vapors polymerize on the amino acids, fatty acids, and proteins in fingerprint residue, forming a white, durable, three-dimensional cast of the ridge detail."},
+    {type:"mc",q:"A bloody fingerprint pressed into soft wax creates what type of print?",choices:["A. Latent print","B. Patent print","C. Plastic print","D. Invisible print"],answer:"C",explanation:"A plastic print is a three-dimensional impression left in a malleable material (wax, grease, putty). A patent print is an already-visible 2D mark (blood, paint). A latent print is invisible."},
+    {type:"mc",q:"A fingerprint with one triradius (delta) is MOST likely a:",choices:["A. Arch","B. Loop","C. Whorl","D. Double loop whorl"],answer:"B",explanation:"A loop has exactly one triradius (delta). A whorl has two. An arch has zero. Loops are the most common pattern type."},
+    {type:"mc",q:"The unique individual features used to match two fingerprints -- such as ridge endings and bifurcations -- are called:",choices:["A. Deltas","B. Loops","C. Minutiae","D. Phalanges"],answer:"C",explanation:"Minutiae are the specific points of ridge detail: endings, forks (bifurcations), dots, short ridges, and enclosures -- what makes each fingerprint unique to an individual."},
+    {type:"sa",q:"Describe the difference between a latent print and a patent print, and give one development method for each.",answer:"A latent print is invisible to the naked eye -- left by oils and amino acids secreted by skin. It requires development: graphite powder dusting (brush gently over surface, lift with clear tape) or cyanoacrylate fuming (superglue vapor bonds to the print permanently). A patent print is already visible -- left in a medium like blood, grease, or paint. It can be photographed directly and may be lifted with tape or a gelatin lifter without additional chemical development.",explanation:""},
+    {type:"mc",q:"An ulnar loop opens toward which side of the hand?",choices:["A. The thumb side (radial side)","B. The little finger side (ulnar side)","C. The center of the palm","D. Toward the fingertip"],answer:"B",explanation:"An ulnar loop opens toward the ulnar side (little finger / pinky side). A radial loop opens toward the thumb (radial) side. Ulnar loops are far more common than radial loops."},
+    {type:"mc",q:"Iodine fuming is TEMPORARY while cyanoacrylate fuming is PERMANENT because:",choices:["A. Iodine vapor physically adsorbs and then sublimes away; superglue polymerizes chemically","B. Iodine is always applied at lower concentrations","C. Cyanoacrylate fumes are water-soluble and wash away","D. Iodine reacts more quickly than superglue"],answer:"A",explanation:"Iodine vapor physically adsorbs onto print residue but gradually sublimes away over hours to days. Superglue vapor covalently polymerizes onto the print, creating a permanent hard ridge cast."},
+    {type:"mc",q:"AFIS (Automated Fingerprint Identification System) works by:",choices:["A. Comparing complete fingerprint images pixel by pixel","B. Extracting minutiae and their spatial relationships, then searching a database algorithmically","C. Using DNA extracted from fingerprint oil residue","D. Matching fingerprints to photographs in a mugshot database"],answer:"B",explanation:"AFIS extracts minutiae (ridge endings, bifurcations) and their positions and angles, then uses pattern-recognition algorithms to search millions of database records for matching minutiae configurations."},
+    {type:"mc",q:"A student lifts a fingerprint from a glass. The best tool for identifying individual minutiae in the lifted print is:",choices:["A. Holding it up to a window in sunlight","B. A magnifying glass (10x or higher) or comparison microscope","C. Reapplying iodine fuming","D. Applying more graphite powder"],answer:"B",explanation:"Minutiae identification requires magnification. A 10x hand lens or comparison microscope allows the examiner to identify and compare individual ridge events between a questioned and known print."},
+    {type:"sa",q:"A crime scene print has 2 deltas and ridges flowing in circular patterns. A suspect has the same pattern type. Explain how investigators confirm a match beyond just pattern type.",answer:"Pattern type (whorl) is only the first step -- it narrows the field but cannot make an identification. Investigators then compare minutiae: specific ridge events including endings, bifurcations (Y-shaped forks), dots, and short ridges. The positions, angles, and spatial relationships of these minutiae must agree between the questioned and known print. Modern standards use the ACE-V method (Analysis, Comparison, Evaluation, Verification) and require overall quality of agreement rather than a fixed minimum number of matching points.",explanation:""},
+    {type:"mc",q:"Why are fingerprints unique even between identical twins?",choices:["A. Identical twins always have different DNA despite being called identical","B. Fingerprint ridge patterns are influenced by random developmental factors in the womb, not just genetics","C. One twin's fingerprints always form before the other's","D. Twins are required by law to have different fingerprints registered"],answer:"B",explanation:"Fingerprint ridge patterns are influenced by genetic factors AND random physical events in the womb (position, amniotic fluid pressure, umbilical cord contact). Identical twins share DNA but have unique fingerprints."},
+    {type:"mc",q:"Which statement about fingerprints is TRUE?",choices:["A. Fingerprints change significantly as a person ages past 50","B. Fingerprint patterns are permanent from before birth until after death (absent significant scarring)","C. Only about 10% of people have truly unique fingerprints","D. Fingerprint patterns are determined entirely by genetics"],answer:"B",explanation:"Fingerprint ridge patterns are permanent from before birth through decomposition after death. Minor injuries grow back with the same pattern. No two individuals (including identical twins) have identical fingerprints."}
+  ]
+};
+const API_SYSTEM="You are a Science Olympiad Div B Crime Busters test writer for middle school students (grades 6-8).\nWrite exactly 15 questions for the given topic.\nRules:\n- 12 multiple-choice (4 options A/B/C/D, exactly one correct) and 3 short answer\n- SciOly Div B invitational difficulty -- challenging but fair for prepared students\n- Test understanding, application, and lab interpretation -- not just recall\n- Short answer: clear model answers 2-4 sentences\n- Focus on: qualitative analysis, chromatography, fingerprints, fibers, hair, plastics, unknown substances\n- Include at least 1 calculation or data interpretation question\nReturn ONLY valid JSON, no markdown, no backticks:\n[{\"type\":\"mc\",\"q\":\"...\",\"choices\":[\"A. ...\",\"B. ...\",\"C. ...\",\"D. ...\"],\"answer\":\"B\",\"explanation\":\"...\"},{\"type\":\"sa\",\"q\":\"...\",\"answer\":\"...\",\"explanation\":\"\"}]";
+;
+
+const PAPERS=[
+  {name:"Rickards (RSOI)",loc:"Tallahassee, FL",tags:["Div B","2022-2026"],note:"Best public archive -- multiple years of Crime Busters tests with full answer keys.",links:[{label:"Competition Page",url:"https://rsoi.org",type:"primary"},{label:"Search Tests",url:"https://www.google.com/search?q=RSOI+Science+Olympiad+Crime+Busters+test+answer+key",type:"secondary"}]},
+  {name:"UT Austin (ATX SciOly)",loc:"Austin, TX",tags:["Div B","2024-2025"],note:"Excellent test quality -- 2024 test had strong powder ID and chromatography sections.",links:[{label:"Resources + Tests",url:"https://atxscioly.org/resources",type:"primary"},{label:"Results",url:"https://atxscioly.org/results",type:"secondary"}]},
+  {name:"Scioly.org Test Exchange",loc:"Online community",tags:["Div B","Community"],note:"Dozens of contributed Crime Busters tests from teams nationwide -- the biggest free resource.",links:[{label:"Test Exchange Forum",url:"https://scioly.org/forums/viewtopic.php?t=7695",type:"primary"}]},
+  {name:"Official SciOly (soinc.org)",loc:"Official website",tags:["Div B","Official"],note:"Free official practice tests directly from Science Olympiad. Current season rules and updates.",links:[{label:"Crime Busters Page",url:"https://www.soinc.org/crime-busters-b",type:"primary"}]},
+  {name:"Texas A&M (TSOS)",loc:"College Station, TX",tags:["Div B","Jan"],note:"Div B only -- high quality, held in January. Archives posted after competition.",links:[{label:"Archive",url:"https://tamuscioly.com/archive.html",type:"primary"}]},
+  {name:"Dulles Invitational",loc:"Sugar Land, TX",tags:["Div B","Nov"],note:"Texas satellite -- posted on Scilympiad portal after competition.",links:[{label:"Scilympiad",url:"https://scilympiad.com/dulles",type:"primary"}]},
+  {name:"Rustin Invitational",loc:"West Chester, PA",tags:["Div B","Dec"],note:"East Coast satellite with good Div B calibration.",links:[{label:"Scilympiad",url:"https://scilympiad.com/rustin",type:"primary"}]},
+  {name:"Boyceville Invitational",loc:"Boyceville, WI",tags:["Div B","Dec"],note:"Midwest in-person invitational. Posts tests publicly after the event.",links:[{label:"Scilympiad",url:"https://scilympiad.com/boyceville",type:"primary"}]},
+  {name:"Purdue Invitational",loc:"West Lafayette, IN",tags:["Div B","2025"],note:"Strong Midwest invitational. Search for the 2025 Crime Busters test.",links:[{label:"Search Tests",url:"https://www.google.com/search?q=Purdue+Science+Olympiad+invitational+2025+Crime+Busters+test+Div+B",type:"primary"}]},
+  {name:"Macomb Science Olympiad",loc:"Michigan -- Online Resources",tags:["Resources","Essential"],note:"Rules clarifications, powder charts, FAQs. Must-read before your first competition.",links:[{label:"Crime Busters Resources",url:"https://macombso.org/crime",type:"primary"}]},
+  {name:"LASA (LASSO)",loc:"Austin, TX -- Oct",tags:["Div B","Oct"],note:"Early-season satellite -- great calibration test for the start of the year.",links:[{label:"Scilympiad",url:"https://scilympiad.com/lasso",type:"primary"}]},
+  {name:"Duosmium Results Database",loc:"Online -- Multi-year archive",tags:["Multi-year","Results"],note:"Invitational results and test links for hundreds of tournaments. Search by event.",links:[{label:"Search Crime Busters",url:"https://duosmium.org/results/?q=crime+busters",type:"primary"}]},
+  {name:"ScioVirtual Study Guide",loc:"Online -- Study resource",tags:["Study","Strategy"],note:"Gold medalist-written guide: all evidence types, lab strategy, and competition tips.",links:[{label:"Crime Busters Guide",url:"https://learn.sciovirtual.org/learn-chem-phys-events-div-b/crime-busters",type:"primary"}]},
+  {name:"Scioly.org Wiki",loc:"Online -- Reference",tags:["Reference","Always updated"],note:"Community-maintained event wiki: full topic list, rules history, and study tips.",links:[{label:"Crime Busters Wiki",url:"https://scioly.org/wiki/index.php/Crime_Busters",type:"primary"}]},
+  {name:"Scilympiad Portal",loc:"Online -- Many invitationals",tags:["Div B","Multi-invitational"],note:"Central hub for dozens of satellite invitationals. Search 'Crime Busters' after each major invitational.",links:[{label:"Browse All Tests",url:"https://scilympiad.com",type:"primary"}]}
+];
+
+let currentWeek=1,doneWeeks=new Set(),testedWeeks=new Set();
+let currentQuestions=[],userAnswers={},revealed={},submitted=false;
+
+function init(){
+  try{
+    const d=localStorage.getItem('scioly_cb_done');if(d)doneWeeks=new Set(JSON.parse(d));
+    const t=localStorage.getItem('scioly_cb_tested');if(t)testedWeeks=new Set(JSON.parse(t));
+    const w=localStorage.getItem('scioly_cb_week');if(w)currentWeek=parseInt(w);
+  }catch(e){}
+  renderMaterials();renderDots();renderPlan();showGreeting();
+}
+
+function save(){
+  try{
+    localStorage.setItem('scioly_cb_done',JSON.stringify([...doneWeeks]));
+    localStorage.setItem('scioly_cb_tested',JSON.stringify([...testedWeeks]));
+    localStorage.setItem('scioly_cb_week',currentWeek);
+  }catch(e){}
+}
+
+function renderMaterials(){
+  document.getElementById('materials-grid').innerHTML=MATERIALS.map(m=>
+    '<div class="mat-item"><span class="mat-bullet">&#9679;</span><div><div class="mat-name">'+m.name+'</div><div class="mat-use">'+m.use+'</div></div></div>'
+  ).join('');
+}
+
+function renderDots(){
+  document.getElementById('week-dots').innerHTML=PLAN.map(w=>
+    '<div class="week-dot '+(doneWeeks.has(w.week)?'done ':'')+
+    (testedWeeks.has(w.week)?'tested ':'')+
+    (w.week===currentWeek?'active':'')+
+    '" onclick="jumpWeek('+w.week+')">'+w.week+'</div>'
+  ).join('');
+}
+
+function renderPlan(){
+  document.getElementById('plan-grid').innerHTML=PLAN.map(w=>
+    '<div class="plan-item '+(doneWeeks.has(w.week)?'done':'')+'" onclick="startWeek('+w.week+')">'+
+    '<div class="plan-num">W'+w.week+'</div>'+
+    '<div><div class="plan-name">'+w.name+'</div>'+
+    '<div class="plan-sub">'+w.sub+'</div>'+
+    '<div class="plan-badges">'+
+    (doneWeeks.has(w.week)?'<span class="plan-pip pip-done">studied</span>':'')+
+    (testedWeeks.has(w.week)?'<span class="plan-pip pip-tested">tested</span>':'')+
+    '</div></div></div>'
+  ).join('');
+  document.getElementById('start-week-label').textContent=currentWeek;
+  document.getElementById('test-week-label').textContent=currentWeek;
+}
+
+function jumpWeek(w){
+  currentWeek=w;save();renderDots();
+  document.getElementById('start-week-label').textContent=w;
+  document.getElementById('test-week-label').textContent=w;
+}
+
+function switchTab(tab){
+  const isPapers=(tab==='papers'),isPlanner=(tab==='planner');
+  document.getElementById('tab-planner').className='chat-tab'+(isPlanner?' active':'');
+  document.getElementById('tab-papers').className='chat-tab'+(isPapers?' active':'');
+  document.getElementById('view-papers').className='papers-outer'+(isPapers?' open':'');
+  document.getElementById('old-panel-header').style.display=isPapers?'none':'flex';
+  if(isPapers){
+    document.getElementById('view-greeting').style.display='none';
+    document.getElementById('view-study').style.display='none';
+    document.getElementById('view-test').style.display='none';
+    renderPapers();
+  }else{showGreeting();}
+}
+
+function showGreeting(){
+  document.getElementById('tab-planner').className='chat-tab active';
+  document.getElementById('tab-papers').className='chat-tab';
+  document.getElementById('view-papers').className='papers-outer';
+  document.getElementById('old-panel-header').style.display='flex';
+  document.getElementById('view-greeting').style.display='block';
+  document.getElementById('view-study').style.display='none';
+  document.getElementById('view-test').style.display='none';
+  document.getElementById('panel-label').textContent='Study planner';
+  document.getElementById('panel-week').textContent='';
+  document.getElementById('panel-dot').className='panel-dot';
+}
+
+function startWeek(w){
+  currentWeek=w;save();
+  const p=PLAN.find(x=>x.week===w);
+  const d=RES[w];
+  document.getElementById('tab-planner').className='chat-tab active';
+  document.getElementById('tab-papers').className='chat-tab';
+  document.getElementById('view-papers').className='papers-outer';
+  document.getElementById('old-panel-header').style.display='flex';
+  document.getElementById('view-greeting').style.display='none';
+  document.getElementById('view-study').style.display='block';
+  document.getElementById('view-test').style.display='none';
+  document.getElementById('panel-label').textContent='Researcher';
+  document.getElementById('panel-week').textContent='Week '+w+' of 14';
+  document.getElementById('panel-dot').className='panel-dot';
+  document.getElementById('study-eyebrow').textContent='Week '+w+' \u2014 Crime Busters';
+  document.getElementById('study-title').textContent=p.name;
+  document.getElementById('study-desc').textContent=p.desc;
+  document.getElementById('goal-box-container').innerHTML=
+    '<div class="goal-box"><div class="goal-header"><span style="font-size:13px">\uD83C\uDFAF</span><span class="goal-label">Weekly goal</span></div>'+
+    '<div class="goal-text">'+p.goal+'</div>'+
+    '<ul class="goal-items" style="margin-top:8px">'+p.goalItems.map(i=>'<li>'+i+'</li>').join('')+'</ul></div>';
+  const labMats=p.labMaterials||[];
+  if(labMats.length>0){
+    document.getElementById('lab-materials-container').innerHTML=
+      '<div class="lab-box"><div class="lab-box-title">\uD83E\uDDEA Lab materials needed this week</div>'+
+      '<ul>'+labMats.map(m=>'<li>'+m+'</li>').join('')+'</ul></div>';
+  }else{document.getElementById('lab-materials-container').innerHTML='';}
+  document.querySelectorAll('.time-seg-fill').forEach(el=>el.style.width='0%');
+  const videos=d.resources.filter(r=>r.type==='video');
+  const reads=d.resources.filter(r=>r.type==='read');
+  const acts=d.resources.filter(r=>r.type==='activity');
+  let html='<div class="concepts-box"><div class="concepts-title">Key concepts this week</div><div class="concepts-list">'+
+    p.concepts.map(c=>'<span class="concept-tag">'+c+'</span>').join('')+'</div></div>';
+  if(videos.length)html+='<div class="res-section-label">Watch first</div>'+videos.map((r,i)=>resCard(r,i*80)).join('');
+  if(reads.length)html+='<div class="res-section-label">Then read</div>'+reads.map((r,i)=>resCard(r,(videos.length+i)*80)).join('');
+  if(acts.length)html+='<div class="res-section-label">Hands-on lab</div>'+acts.map((r,i)=>resCard(r,(videos.length+reads.length+i)*80)).join('');
+  document.getElementById('resource-content').innerHTML=html;
+  setTimeout(()=>[65,80,90,100].forEach((v,i)=>setTimeout(()=>{document.querySelectorAll('.time-seg-fill')[i].style.width=v+'%';},i*180)),300);
+}
+
+function resCard(r,delay){
+  const badges={video:'badge-video',read:'badge-read',activity:'badge-activity'};
+  const labels={video:'VIDEO',read:'READING',activity:'LAB / ACTIVITY'};
+  const isYT=r.url&&r.url.includes('youtube.com');
+  const isGS=r.url&&r.url.includes('google.com/search');
+  const linkText=isYT?'Watch on YouTube &#8599;':isGS?'Search for this &#8599;':'Open resource &#8599;';
+  const link=r.url?'<a class="res-link" href="'+r.url+'" target="_blank" rel="noopener">'+linkText+'</a>':'';
+  return '<div class="resource-card" style="animation-delay:'+delay+'ms">'+
+    '<div class="res-type-badge '+badges[r.type]+'">'+labels[r.type]+'</div>'+
+    '<div class="res-body"><div class="res-title">'+r.title+'</div>'+
+    '<div class="res-source">'+r.source+'</div>'+
+    '<div class="res-desc">'+r.desc+'</div>'+
+    '<div class="res-time">&#9201; '+r.time+'</div>'+link+'</div></div>';
+}
+
+function markDone(){
+  doneWeeks.add(currentWeek);
+  if(currentWeek<14)currentWeek++;
+  save();renderDots();renderPlan();showGreeting();
+}
+
+function renderPapers(){
+  document.getElementById('papers-grid').innerHTML=PAPERS.map(p=>
+    '<div class="paper-card">'+
+    '<div class="paper-name">'+p.name+'</div>'+
+    '<div class="paper-loc">'+p.loc+'</div>'+
+    '<div class="paper-tags">'+p.tags.map((t,i)=>'<span class="paper-tag'+(i>0?' blue':'')+'">'+t+'</span>').join('')+'</div>'+
+    '<div class="paper-note">'+p.note+'</div>'+
+    '<div class="paper-links">'+p.links.map(l=>'<a class="paper-link'+(l.type==='secondary'?' blue':'')+'" href="'+l.url+'" target="_blank" rel="noopener">'+l.label+' &#8599;</a>').join('')+'</div>'+
+    '</div>'
+  ).join('');
+}
+
+async function startTest(w){
+  currentWeek=w;save();
+  const p=PLAN.find(x=>x.week===w);
+  document.getElementById('tab-planner').className='chat-tab active';
+  document.getElementById('tab-papers').className='chat-tab';
+  document.getElementById('view-papers').className='papers-outer';
+  document.getElementById('old-panel-header').style.display='flex';
+  document.getElementById('view-greeting').style.display='none';
+  document.getElementById('view-study').style.display='none';
+  document.getElementById('view-test').style.display='block';
+  document.getElementById('panel-label').textContent='Tester';
+  document.getElementById('panel-week').textContent='Week '+w+' of 14';
+  document.getElementById('panel-dot').className='panel-dot blue';
+  document.getElementById('test-eyebrow').textContent='Week '+w+' \u2014 Practice Test';
+  document.getElementById('test-title').textContent=p.name;
+  document.getElementById('test-subtitle').textContent='SciOly Div B level \u2014 Auto-graded MC \u2014 Model answers for short answer';
+  document.getElementById('test-generating').style.display='block';
+  document.getElementById('test-body').style.display='none';
+  document.getElementById('test-error').style.display='none';
+  document.getElementById('score-summary').className='score-summary';
+  document.getElementById('score-bar-wrap').style.display='none';
+  document.getElementById('submit-btn').style.display='none';
+  document.getElementById('retry-btn').style.display='none';
+  userAnswers={};revealed={};submitted=false;currentQuestions=[];
+  if(TESTS[w]){
+    currentQuestions=TESTS[w];
+    document.getElementById('gen-label').textContent='Loading your practice test...';
+    await new Promise(r=>setTimeout(r,600));
+    renderTest(currentQuestions);
+  }else{
+    document.getElementById('gen-label').textContent='Generating test for "'+p.name+'"...';
+    document.getElementById('gen-sub').textContent='Agent Clue is writing 15 SciOly-calibrated questions';
+    try{
+      const resp=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          system:API_SYSTEM,
+          messages:[{role:'user',content:'Write 15 SciOly Div B Crime Busters questions for:\nTopic: '+p.name+'\nDescription: '+p.desc+'\nKey concepts: '+p.concepts.join(', ')}]
+        })
+      });
+      const data=await resp.json();
+      const raw=data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+      currentQuestions=JSON.parse(raw.replace(/```json|```/g,'').trim());
+      renderTest(currentQuestions);
+    }catch(e){
+      document.getElementById('test-generating').style.display='none';
+      document.getElementById('test-error').style.display='block';
+      document.getElementById('test-error').textContent='Could not generate test. Check your internet connection and try again, or use the Study button to review the material instead.';
+    }
+  }
+}
+
+function renderTest(qs){
+  document.getElementById('test-generating').style.display='none';
+  document.getElementById('test-body').style.display='block';
+  document.getElementById('score-bar-wrap').style.display='block';
+  document.getElementById('submit-btn').style.display='inline-block';
+  updateScoreBar();
+  document.getElementById('test-body').innerHTML=qs.map((q,i)=>qBlock(q,i)).join('');
+}
+
+function qBlock(q,i){
+  const typeLabel=q.type==='mc'?'MULTIPLE CHOICE':'SHORT ANSWER';
+  if(q.type==='mc'){
+    const letters=['A','B','C','D'];
+    const choicesHtml=q.choices.map((c,ci)=>
+      '<li class="q-choice" id="choice-'+i+'-'+ci+'" onclick="selectChoice('+i+','+ci+',\''+letters[ci]+'\')">'+
+      '<span class="q-letter">'+letters[ci]+'.</span><span>'+c.replace(/^[A-D]\.\s*/,'')+'</span></li>'
+    ).join('');
+    return '<div class="q-block" style="animation-delay:'+i*60+'ms" id="qblock-'+i+'">'+
+      '<div class="q-num">Q'+(i+1)+' <span class="q-type-tag">'+typeLabel+'</span></div>'+
+      '<div class="q-text">'+q.q+'</div>'+
+      '<ul class="q-choices">'+choicesHtml+'</ul>'+
+      '<div class="q-explanation" id="exp-'+i+'">'+q.explanation+'</div></div>';
+  }else{
+    return '<div class="q-block" style="animation-delay:'+i*60+'ms" id="qblock-'+i+'">'+
+      '<div class="q-num">Q'+(i+1)+' <span class="q-type-tag">'+typeLabel+'</span></div>'+
+      '<div class="q-text">'+q.q+'</div>'+
+      '<textarea class="q-input" id="input-'+i+'" placeholder="Write your answer here..." oninput="updateScoreBar()"></textarea>'+
+      '<button class="reveal-btn" id="reveal-btn-'+i+'" onclick="revealAnswer('+i+')">Show model answer</button>'+
+      '<div class="answer-reveal" id="reveal-'+i+'"><span class="answer-label">Model answer</span>'+q.answer+'</div></div>';
+  }
+}
+
+function selectChoice(qi,ci,letter){
+  if(submitted)return;
+  userAnswers[qi]=letter;
+  document.querySelectorAll('[id^="choice-'+qi+'-"]').forEach(el=>el.className='q-choice');
+  document.getElementById('choice-'+qi+'-'+ci).className='q-choice selected';
+  updateScoreBar();
+}
+
+function revealAnswer(i){
+  revealed[i]=true;
+  document.getElementById('reveal-'+i).className='answer-reveal show';
+  document.getElementById('reveal-btn-'+i).style.display='none';
+  document.getElementById('input-'+i).className='q-input revealed';
+}
+
+function updateScoreBar(){
+  const mc=currentQuestions.filter(q=>q.type==='mc');
+  const answered=Object.keys(userAnswers).length;
+  document.getElementById('score-bar-text').textContent=answered+' / '+mc.length+' answered';
+  document.getElementById('score-bar-fill').style.width=(mc.length?answered/mc.length*100:0)+'%';
+}
+
+function submitTest(){
+  if(submitted)return;
+  submitted=true;
+  document.getElementById('submit-btn').style.display='none';
+  document.getElementById('retry-btn').style.display='inline-block';
+  let correct=0,total=0;
+  const letters=['A','B','C','D'];
+  currentQuestions.forEach((q,i)=>{
+    if(q.type==='mc'){
+      total++;
+      const correctIdx=letters.indexOf(q.answer);
+      letters.forEach((l,ci)=>{
+        const el=document.getElementById('choice-'+i+'-'+ci);
+        if(!el)return;
+        if(ci===correctIdx){el.className='q-choice correct';}
+        else if(userAnswers[i]===l){el.className='q-choice wrong';}
+        else{el.className='q-choice';}
+      });
+      if(userAnswers[i]===q.answer)correct++;
+      const expEl=document.getElementById('exp-'+i);
+      if(expEl)expEl.className='q-explanation show';
+    }else{revealAnswer(i);}
+  });
+  const pct=total?Math.round(correct/total*100):0;
+  const emoji=pct>=90?'\uD83C\uDFC6':pct>=75?'\uD83C\uDFAF':pct>=60?'\uD83D\uDCC8':'\uD83D\uDCDA';
+  const msg=pct>=90?'Case closed! Outstanding detective work -- competition ready.':pct>=75?'Good work -- review the questions you missed and retry.':pct>=60?'Solid start -- re-read this week\'s study material then retry.':'Back to the lab! Review the material carefully then retry.';
+  const sa=currentQuestions.filter(q=>q.type==='sa').length;
+  const summary=document.getElementById('score-summary');
+  summary.innerHTML='<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">'+
+    '<div class="score-big">'+emoji+' '+correct+'/'+total+'</div>'+
+    '<div><div style="font-size:14px;color:var(--text);font-weight:500">'+pct+'% on multiple choice</div>'+
+    '<div class="score-detail">'+msg+'</div>'+
+    (sa?'<div class="score-detail" style="margin-top:4px">'+sa+' short answer question'+(sa>1?'s':'')+' -- compare your answers to the model answers shown above.</div>':'')+
+    '</div></div>';
+  summary.className='score-summary show';
+  testedWeeks.add(currentWeek);save();renderDots();renderPlan();
+  document.getElementById('score-bar-fill').style.background=pct>=75?'var(--accent)':'var(--amber)';
+  document.getElementById('score-bar-text').textContent=correct+' / '+total+' correct';
+  window.scrollTo({top:document.getElementById('score-summary').offsetTop-20,behavior:'smooth'});
+}
+
+
+
+
+
+
+init();
+</script>
+</body>
+</html>
